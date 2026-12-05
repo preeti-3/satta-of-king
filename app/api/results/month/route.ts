@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { RESULT_GAMES, RESULT_GAME_KEYS } from "@/lib/game-config";
-import { getLuckyResultModel } from "@/lib/models/lucky-result";
-import { istDateKey } from "@/lib/result-dates";
+import { RESULT_GAMES } from "@/lib/game-config";
+import { getResultRecords } from "@/lib/results";
+import { istDateKey, visibleChartDays } from "@/lib/result-dates";
 
 export async function GET(request: Request) {
   const month = new URL(request.url).searchParams.get("month") ?? "";
@@ -12,14 +12,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Results are unavailable" }, { status: 503 });
   }
   try {
-    const model = await getLuckyResultModel();
-    const results = await model.find({
-      game: { $in: RESULT_GAME_KEYS },
-      date: { $gte: `${month}-01`, $lte: `${month}-31` },
-    }).select("game date resultNumber updatedAt -_id").sort({ updatedAt: 1 }).lean() as unknown as Array<{ game: string; date: string; resultNumber: string }>;
+    const results = await getResultRecords(`${month}-01`, `${month}-31`);
     const latest = new Map(results.map((result) => [`${result.game}|${result.date}`, result.resultNumber]));
-    const [year, monthNumber] = month.split("-").map(Number);
-    const days = new Date(year, monthNumber, 0).getDate();
+    const days = visibleChartDays(month);
     const rows = Array.from({ length: days }, (_, index) => {
       const day = String(index + 1).padStart(2, "0");
       const date = `${month}-${day}`;

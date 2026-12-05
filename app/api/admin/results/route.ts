@@ -4,6 +4,7 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { RESULT_GAMES, RESULT_GAME_KEYS } from "@/lib/game-config";
 import { getLuckyResultModel } from "@/lib/models/lucky-result";
 import { isValidDateKey, istDateKey } from "@/lib/result-dates";
+import { getResultRecords } from "@/lib/results";
 
 export async function GET(request: Request) {
   if (!(await isAdminAuthenticated())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -11,11 +12,7 @@ export async function GET(request: Request) {
   if (!isValidDateKey(date)) return NextResponse.json({ error: "Invalid date" }, { status: 400 });
   if (!process.env.EXTRA_GAMES_MONGODB_URI) return NextResponse.json({ error: "EXTRA_GAMES_MONGODB_URI is not configured" }, { status: 503 });
   try {
-    const model = await getLuckyResultModel();
-    const rows = await model.find({ date, game: { $in: RESULT_GAME_KEYS } })
-      .select("game resultNumber updatedAt -_id")
-      .sort({ updatedAt: 1 })
-      .lean() as unknown as Array<{ game: string; resultNumber: string; updatedAt?: Date }>;
+    const rows = await getResultRecords(date, date);
     const latest = new Map(rows.map((row) => [row.game, row]));
     return NextResponse.json({ date, games: RESULT_GAMES.map((game) => ({ ...game, resultNumber: latest.get(game.key)?.resultNumber ?? "" })) });
   } catch (error) {

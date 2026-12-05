@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import LiveResultCards from "./live-result-cards";
+import KhaiwalChart from "./khaiwal-chart";
 import type { HomePageData } from "@/lib/types";
+import { hindiGameName, shortGameName } from "@/lib/game-labels";
 import {
   ChartIcon,
   ChevronIcon,
   ClockIcon,
   CrownIcon,
-  SearchIcon,
   ShieldIcon,
 } from "./icons";
 
-const MOBILE_CHART_GROUP_SIZE = 4;
 const MONTHS = [
   "January",
   "February",
@@ -28,15 +29,27 @@ const MONTHS = [
 ];
 const MIN_CHART_YEAR = 2021;
 
-export default function HomePage({ data }: { data: HomePageData }) {
+export default function HomePage({
+  data: initialData,
+}: {
+  data: HomePageData;
+}) {
+  const [data, setData] = useState(initialData);
+  useEffect(() => {
+    setData(initialData);
+  }, [initialData]);
+  useEffect(() => {
+    const onRefresh = (event: Event) =>
+      setData((event as CustomEvent<HomePageData>).detail);
+    window.addEventListener("results-refreshed", onRefresh);
+    return () => window.removeEventListener("results-refreshed", onRefresh);
+  }, []);
   const [chartMonth, setChartMonth] = useState(
     Number(data.chartMonthKey.slice(5, 7)) - 1,
   );
   const [chartYear, setChartYear] = useState(
     Number(data.chartMonthKey.slice(0, 4)),
   );
-  const [chartSearch, setChartSearch] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
   const [chartRows, setChartRows] = useState(data.chartRows);
   const [chartError, setChartError] = useState("");
   const [chartLoading, setChartLoading] = useState(false);
@@ -81,20 +94,12 @@ export default function HomePage({ data }: { data: HomePageData }) {
     };
   }, [selectedMonthKey, data.chartMonthKey, data.chartRows]);
   const featuredGames = data.games.filter((game) => game.featured).slice(0, 6);
-  const visibleChartIndices = data.chartHeaders
-    .map((header, index) => ({ header, index }))
-    .filter(({ header }) =>
-      header.toLowerCase().includes(appliedSearch.toLowerCase()),
-    )
-    .map(({ index }) => index);
-  const chartGroups = Array.from(
-    { length: Math.ceil(visibleChartIndices.length / MOBILE_CHART_GROUP_SIZE) },
-    (_, index) =>
-      visibleChartIndices.slice(
-        index * MOBILE_CHART_GROUP_SIZE,
-        (index + 1) * MOBILE_CHART_GROUP_SIZE,
-      ),
-  );
+  const chartIndices = data.chartHeaders.map((_, index) => index);
+  const chartMidpoint = Math.ceil(chartIndices.length / 2);
+  const chartGroups = [
+    chartIndices.slice(0, chartMidpoint),
+    chartIndices.slice(chartMidpoint),
+  ].filter((indices) => indices.length > 0);
   const canGoPrevious = chartYear > MIN_CHART_YEAR || chartMonth > 0;
   const canGoNext =
     chartYear < maxYear || (chartYear === maxYear && chartMonth < maxMonth);
@@ -105,7 +110,7 @@ export default function HomePage({ data }: { data: HomePageData }) {
   };
 
   return (
-    <main className="min-h-screen bg-paper text-ink">
+    <main className="min-h-screen bg-paper pb-[calc(84px+env(safe-area-inset-bottom))] text-ink md:pb-0">
       <a
         href="#main-content"
         className="fixed left-3 top-3 z-[100] -translate-y-20 rounded-lg bg-white px-4 py-3 text-sm font-extrabold text-brand-700 shadow-lg transition focus:translate-y-0"
@@ -113,26 +118,23 @@ export default function HomePage({ data }: { data: HomePageData }) {
         Skip to results
       </a>
 
-      <header className="border-b border-slate-300 bg-white">
+      <header className="sticky top-0 z-40 border-b border-brand-900 bg-brand-700 pt-[env(safe-area-inset-top)] text-white">
         <div className="page-shell flex min-h-16 items-center justify-between gap-3 py-2">
           <a
             href="#main-content"
-            className="flex min-w-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="flex min-w-0 items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-700 text-white shadow-sm">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/10 text-white shadow-sm">
               <CrownIcon className="h-5 w-5" />
             </span>
             <span className="min-w-0">
               <span className="block truncate font-display text-[15px] font-extrabold leading-none tracking-[-0.03em] sm:text-lg">
                 SATTA OF KING
               </span>
-              <span className="mt-1 block text-[9px] font-extrabold uppercase tracking-[0.15em] text-brand-600">
-                Results &amp; charts
-              </span>
             </span>
           </a>
           <nav
-            className="hidden items-center gap-6 text-sm font-bold text-slate-600 md:flex"
+            className="hidden items-center gap-6 text-sm font-bold text-white md:flex"
             aria-label="Primary navigation"
           >
             <a className="nav-link" href="#results">
@@ -141,13 +143,16 @@ export default function HomePage({ data }: { data: HomePageData }) {
             <a className="nav-link" href="#schedule">
               Schedule
             </a>
+            <a className="nav-link" href="#upcoming">
+              Upcoming
+            </a>
             <a className="nav-link" href="#faq">
               FAQs
             </a>
           </nav>
           <a
             href="#monthly-chart"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-brand-700 px-3.5 text-xs font-extrabold text-white transition hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:px-5 sm:text-sm"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-extrabold text-brand-700 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 sm:px-5"
           >
             <ChartIcon className="h-4 w-4" /> View chart
           </a>
@@ -155,7 +160,7 @@ export default function HomePage({ data }: { data: HomePageData }) {
       </header>
 
       <section
-        className="overflow-hidden bg-brand-950 text-white"
+        className="overflow-hidden border-b border-brand-200 bg-brand-50 text-brand-900"
         aria-label="Latest result updates"
       >
         <div className="marquee-track flex w-max items-center py-2.5 motion-reduce:transform-none">
@@ -165,11 +170,11 @@ export default function HomePage({ data }: { data: HomePageData }) {
               className="flex shrink-0 items-center gap-2 px-5 text-xs font-extrabold sm:text-sm"
             >
               <span
-                className="h-1.5 w-1.5 rounded-full bg-highlight"
+                className="h-1.5 w-1.5 rounded-full bg-brand-700"
                 aria-hidden="true"
               />
-              {game.name}{" "}
-              <strong className="font-display text-highlight">
+              <span lang="hi">{hindiGameName(game.name)}</span>{" "}
+              <strong className="font-display text-brand-700">
                 {game.today ?? "--"}
               </strong>
             </span>
@@ -182,16 +187,27 @@ export default function HomePage({ data }: { data: HomePageData }) {
         tabIndex={-1}
         className="bg-white outline-none"
       >
-        <div className="page-shell py-7 text-center sm:py-10">
+        <div className="page-shell py-5 text-center sm:py-10">
+          <nav
+            className="mb-5 grid grid-cols-2 gap-3 md:hidden"
+            aria-label="Quick links"
+          >
+            <a href="#monthly-chart" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-2 text-base font-extrabold text-white shadow-sm hover:bg-brand-800">
+              <ChartIcon className="h-5 w-5" />
+              Result chart
+            </a>
+            <a href="#upcoming" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-2 text-base font-extrabold text-white shadow-sm hover:bg-brand-800">
+              <ClockIcon className="h-5 w-5" />
+              Upcoming games
+            </a>
+          </nav>
           <h1 className="mx-auto max-w-5xl text-balance font-display text-[28px] font-extrabold leading-[1.16] tracking-[-0.045em] text-brand-950 sm:text-4xl lg:text-[46px]">
             {data.hero.title}
           </h1>
           <p className="mx-auto mt-3 max-w-4xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
             {data.hero.description}
           </p>
-          <p className="mt-3 text-sm font-extrabold italic text-brand-700 sm:text-base">
-            The current Satta of King results.
-          </p>
+          <LiveResultCards data={data} />
         </div>
       </section>
 
@@ -211,16 +227,16 @@ export default function HomePage({ data }: { data: HomePageData }) {
       </div>
 
       <section id="results" className="page-shell pb-8 sm:pb-12">
-        <div className="overflow-hidden border border-slate-300 bg-white shadow-sm">
-          <div className="border border-brand-700 bg-brand-500 px-3 py-3 text-center text-white sm:px-5 sm:py-4">
+        <div className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
+          <div className="border border-brand-700 bg-brand-700 px-3 py-3 text-center text-white sm:px-5 sm:py-4">
             <h2 className="font-display text-base font-extrabold sm:text-xl">
               Today’s fast game results
             </h2>
-            <p className="mt-1 text-[11px] font-semibold text-brand-100 sm:text-xs">
+            <p className="mt-1 text-sm font-semibold text-brand-100 sm:text-xs">
               Yesterday and today results by scheduled time
             </p>
           </div>
-          <div className="grid grid-cols-[1.45fr_.65fr_.65fr] bg-charcoal px-3 py-2.5 text-[10px] font-extrabold uppercase tracking-wide text-white sm:px-5 sm:text-xs">
+          <div className="grid grid-cols-[1.45fr_.65fr_.65fr] bg-brand-50 px-3 py-3 text-sm font-extrabold text-brand-950 sm:px-5">
             <span>Game / time</span>
             <span className="text-center">Yesterday</span>
             <span className="text-center">Today</span>
@@ -229,23 +245,24 @@ export default function HomePage({ data }: { data: HomePageData }) {
             {data.games.map((game, index) => (
               <article
                 key={game.name}
-                className={`grid min-h-[66px] grid-cols-[1.45fr_.65fr_.65fr] items-center border-b border-slate-300 px-3 py-2.5 last:border-b-0 sm:min-h-[72px] sm:px-5 ${index === 0 ? "border-l-4 border-l-highlight bg-highlight/20" : ""}`}
+                className={`grid min-h-[104px] grid-cols-[1.45fr_.65fr_.65fr] items-center border-b border-brand-200 px-3 py-2.5 last:border-b-0 sm:px-5 ${index === 0 ? "border-l-4 border-l-brand-700 bg-brand-50" : "even:bg-brand-50/50"}`}
               >
                 <div className="min-w-0 pr-2">
-                  <h3 className="truncate text-[13px] font-extrabold uppercase leading-5 text-slate-950 sm:text-base">
-                    {game.name}
+                  <h3 lang="hi" className="text-lg font-extrabold leading-snug">
+                    {hindiGameName(game.name)}
                   </h3>
-                  <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-slate-500 sm:text-xs">
+                  <p className="mt-1 text-sm font-semibold text-slate-600">
+                    {game.name}
+                  </p>
+                  <p className="mt-1 flex items-center gap-1 font-semibold text-slate-600 text-sm">
                     <ClockIcon className="h-3 w-3 shrink-0" />
                     {game.time}
                   </p>
                 </div>
-                <p className="text-center font-display text-lg font-extrabold tabular-nums text-slate-700 sm:text-2xl">
+                <p className="text-center font-display text-3xl font-extrabold tabular-nums text-red-600">
                   {game.yesterday}
                 </p>
-                <p
-                  className={`text-center font-display text-xl font-extrabold tabular-nums sm:text-3xl ${game.today ? "text-brand-700" : "text-coral-500"}`}
-                >
+                <p className="text-center font-display text-3xl font-extrabold tabular-nums text-green-700">
                   {game.today ?? "XX"}
                 </p>
               </article>
@@ -254,154 +271,25 @@ export default function HomePage({ data }: { data: HomePageData }) {
         </div>
       </section>
 
+      <KhaiwalChart contact={data.contact} />
+
       <section
-        id="schedule"
-        className="border-y border-slate-300 bg-paper py-8 sm:py-12"
+        id="monthly-chart"
+        className="bg-paper py-8 text-ink sm:py-12"
       >
         <div className="page-shell">
-          <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-brand-700 bg-white p-3 text-ink shadow-card sm:p-4">
-            <div className="rounded-xl border border-brand-500 bg-gradient-to-b from-brand-50 to-white px-4 py-5 sm:px-6">
-              <p className="text-center text-[11px] font-extrabold text-brand-700">
-                दैनिक परिणाम समय सारणी
-              </p>
-              <div className="mt-2 flex items-center justify-center gap-2 text-brand-700">
-                <CrownIcon className="h-5 w-5" />
-                <h2 className="font-display text-lg font-extrabold text-brand-950 sm:text-xl">
-                  {data.contact.khaiwalName}
-                </h2>
-                <CrownIcon className="h-5 w-5" />
-              </div>
-              <div className="mt-5 overflow-hidden rounded-lg border border-slate-300 bg-white px-3 sm:px-4">
-                {data.games.map((game) => (
-                  <div
-                    key={game.name}
-                    className="flex min-h-11 items-center border-b border-slate-200 text-[11px] font-extrabold last:border-b-0 sm:text-xs"
-                  >
-                    <span className="shrink-0 uppercase text-slate-800">
-                      {game.name}
-                    </span>
-                    <span
-                      className="mx-2 min-w-3 flex-1 border-b border-dashed border-brand-700"
-                      aria-hidden="true"
-                    />
-                    <span className="shrink-0 tabular-nums text-brand-700">
-                      {game.time}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-4 text-center text-[10px] font-semibold leading-5 text-slate-500">
-                Timings are shown for informational reference and may change.
-              </p>
-              {(data.contact.whatsappNumber || data.contact.paymentNumber) && (
-                <div className="mt-4 grid gap-2 border-t border-brand-200 pt-4 text-center text-xs font-bold text-brand-900">
-                  {data.contact.whatsappNumber && (
-                    <a
-                      className="rounded-lg bg-brand-100 px-3 py-2 hover:bg-brand-200"
-                      href={`https://wa.me/${data.contact.whatsappNumber.replace(/\D/g, "")}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      WhatsApp: {data.contact.whatsappNumber}
-                    </a>
-                  )}
-                  {data.contact.paymentNumber && (
-                    <p>Payment number: {data.contact.paymentNumber}</p>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="monthly-chart" className="bg-paper py-8 text-ink sm:py-12">
-        <div className="page-shell">
           <div className="overflow-hidden rounded-2xl border border-brand-300 bg-white shadow-card">
-            <div className="border-b border-brand-700 bg-brand-500 px-4 py-6 text-center text-white">
-              <div className="flex items-center justify-center gap-2 text-white">
+            <div className="border-b border-brand-200 bg-brand-50 px-4 py-6 text-center text-brand-900">
+              <div className="flex items-center justify-center gap-2">
                 <ChartIcon className="h-5 w-5" />
                 <h2 className="font-display text-lg font-extrabold uppercase sm:text-2xl">
                   {MONTHS[chartMonth]} month chart {chartYear}
                 </h2>
               </div>
-              <p className="mt-1 text-[10px] text-white/90 sm:text-xs">
-                Search games or browse by month and year
+              <p className="mt-1 text-base text-brand-900">
+                Browse monthly records with the previous and next buttons below
               </p>
             </div>
-
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                setAppliedSearch(chartSearch.trim());
-              }}
-              className="grid gap-3 border-b border-brand-300 bg-highlight p-3 sm:grid-cols-[1.2fr_.9fr_.9fr_auto] sm:p-4"
-            >
-              <label className="block">
-                <span className="mb-1 block text-[9px] font-extrabold uppercase text-ink">
-                  Game
-                </span>
-                <span className="relative block">
-                  <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    value={chartSearch}
-                    onChange={(event) => setChartSearch(event.target.value)}
-                    placeholder="Search game"
-                    className="h-11 w-full rounded-lg border border-brand-400 bg-white pl-9 pr-3 text-sm text-ink outline-none placeholder:text-slate-400 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
-                  />
-                </span>
-              </label>
-              <label className="block">
-                <span className="mb-1 block text-[9px] font-extrabold uppercase text-ink">
-                  Month
-                </span>
-                <select
-                  value={chartMonth}
-                  onChange={(event) =>
-                    setChartMonth(Number(event.target.value))
-                  }
-                  className="h-11 w-full rounded-lg border border-brand-400 bg-white px-3 text-sm font-bold text-ink outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
-                >
-                  {MONTHS.map((month, index) => (
-                    <option
-                      key={month}
-                      value={index}
-                      disabled={chartYear === maxYear && index > maxMonth}
-                    >
-                      {month}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className="mb-1 block text-[9px] font-extrabold uppercase text-ink">
-                  Year
-                </span>
-                <select
-                  value={chartYear}
-                  onChange={(event) => {
-                    const year = Number(event.target.value);
-                    setChartYear(year);
-                    if (year === maxYear && chartMonth > maxMonth)
-                      setChartMonth(maxMonth);
-                  }}
-                  className="h-11 w-full rounded-lg border border-brand-400 bg-white px-3 text-sm font-bold text-ink outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
-                >
-                  {Array.from(
-                    { length: maxYear - MIN_CHART_YEAR + 1 },
-                    (_, index) => maxYear - index,
-                  ).map((year) => (
-                    <option key={year}>{year}</option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="submit"
-                className="min-h-11 self-end rounded-lg bg-brand-700 px-5 text-xs font-extrabold text-white transition hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                Search
-              </button>
-            </form>
 
             {chartError && (
               <p
@@ -417,9 +305,9 @@ export default function HomePage({ data }: { data: HomePageData }) {
               </p>
             ) : chartGroups.length ? (
               <div className="grid gap-2 p-1.5 sm:p-2 lg:grid-cols-2">
-                {chartGroups.map((indices, index) => (
-                  <DarkChartTable
-                    key={`${appliedSearch}-${index}`}
+                {chartGroups.map((indices) => (
+                  <MonthlyChartTable
+                    key={indices.join("-")}
                     headers={data.chartHeaders}
                     indices={indices}
                     rows={chartRows}
@@ -428,16 +316,16 @@ export default function HomePage({ data }: { data: HomePageData }) {
               </div>
             ) : (
               <div className="px-4 py-10 text-center text-sm font-semibold text-slate-500">
-                No game found for “{appliedSearch}”.
+                No game records available for this month.
               </div>
             )}
 
-            <div className="grid grid-cols-2 border-t border-slate-300 bg-white">
+            <div className="grid grid-cols-2 border-t border-brand-200 bg-white">
               <button
                 type="button"
                 disabled={!canGoPrevious}
                 onClick={() => moveChartMonth(-1)}
-                className="flex min-h-14 items-center justify-center gap-2 border-r border-brand-200 text-xs font-extrabold text-brand-700 transition hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex min-h-14 items-center justify-center gap-2 border-r border-brand-200 text-xs sm:text-base font-extrabold text-brand-700 transition hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-30"
               >
                 <ChevronIcon className="h-4 w-4 rotate-90" />
                 {MONTHS[(chartMonth + 11) % 12]}{" "}
@@ -447,7 +335,7 @@ export default function HomePage({ data }: { data: HomePageData }) {
                 type="button"
                 disabled={!canGoNext}
                 onClick={() => moveChartMonth(1)}
-                className="flex min-h-14 items-center justify-center gap-2 text-xs font-extrabold text-brand-700 transition hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex min-h-14 items-center justify-center gap-2 text-xs sm:text-base font-extrabold text-brand-700 transition hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-30"
               >
                 {MONTHS[(chartMonth + 1) % 12]}{" "}
                 {chartMonth === 11 ? chartYear + 1 : chartYear}
@@ -458,10 +346,10 @@ export default function HomePage({ data }: { data: HomePageData }) {
         </div>
       </section>
 
-      <section className="border-t border-slate-300 bg-paper py-8 sm:py-12">
+      <section className="border-t border-brand-200 bg-paper py-8 sm:py-12">
         <div className="page-shell space-y-6">
           <article className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
-            <header className="bg-brand-500 px-4 py-4 text-center text-white">
+            <header className="bg-brand-700 px-4 py-4 text-center text-white">
               <h2 className="font-display text-xl font-extrabold sm:text-2xl">
                 {data.content.title}
               </h2>
@@ -477,7 +365,7 @@ export default function HomePage({ data }: { data: HomePageData }) {
             className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm"
             aria-labelledby="reviews-title"
           >
-            <header className="bg-brand-500 px-4 py-4 text-center text-white">
+            <header className="bg-brand-700 px-4 py-4 text-center text-white">
               <h2
                 id="reviews-title"
                 className="font-display text-xl font-extrabold sm:text-2xl"
@@ -524,7 +412,7 @@ export default function HomePage({ data }: { data: HomePageData }) {
             id="faq"
             className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm"
           >
-            <header className="bg-brand-500 px-4 py-4 text-center text-white">
+            <header className="bg-brand-700 px-4 py-4 text-center text-white">
               <h2 className="font-display text-xl font-extrabold sm:text-2xl">
                 Frequently Asked Questions
               </h2>
@@ -550,7 +438,7 @@ export default function HomePage({ data }: { data: HomePageData }) {
             className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm"
             aria-labelledby="important-disclaimer"
           >
-            <header className="bg-coral-500 px-4 py-4 text-center text-white">
+            <header className="bg-brand-700 px-4 py-4 text-center text-white">
               <h2
                 id="important-disclaimer"
                 className="font-display text-xl font-extrabold sm:text-2xl"
@@ -568,22 +456,40 @@ export default function HomePage({ data }: { data: HomePageData }) {
         </div>
       </section>
 
-      <footer className="bg-charcoal py-7 text-slate-200">
+      <footer className="bg-brand-900 py-7 text-white">
         <div className="page-shell text-center">
           <p className="font-display text-sm font-extrabold text-white">
             SATTA OF KING
           </p>
-          <p className="mx-auto mt-2 max-w-3xl text-[11px] leading-5 text-brand-200 sm:text-xs">
+          <p className="mx-auto mt-2 max-w-3xl text-sm leading-5 text-brand-200 sm:text-xs">
             18+ · Information and historical reference only. We do not accept
             wagers, facilitate gameplay, or guarantee future results.
           </p>
         </div>
       </footer>
+      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-brand-200 bg-white px-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-lg md:hidden" aria-label="Mobile navigation">
+        <a href="#main-content" className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl text-sm font-extrabold text-brand-700 hover:bg-brand-50 focus-visible:bg-brand-50">
+          <CrownIcon className="h-6 w-6" />
+          <span>Home</span>
+        </a>
+        <a href="#results" className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl text-sm font-extrabold text-brand-700 hover:bg-brand-50 focus-visible:bg-brand-50">
+          <ChartIcon className="h-6 w-6" />
+          <span>Results</span>
+        </a>
+        <a href="#upcoming" className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl text-sm font-extrabold text-brand-700 hover:bg-brand-50 focus-visible:bg-brand-50">
+          <ClockIcon className="h-6 w-6" />
+          <span>Upcoming</span>
+        </a>
+        <a href="#monthly-chart" className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl text-sm font-extrabold text-brand-700 hover:bg-brand-50 focus-visible:bg-brand-50">
+          <ChartIcon className="h-6 w-6" />
+          <span>Chart</span>
+        </a>
+      </nav>
     </main>
   );
 }
 
-function DarkChartTable({
+function MonthlyChartTable({
   headers,
   indices,
   rows,
@@ -593,24 +499,36 @@ function DarkChartTable({
   rows: HomePageData["chartRows"];
 }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-300">
+    <div className="min-w-0 rounded-lg border border-brand-200">
       <table className="w-full table-fixed border-collapse">
         <caption className="sr-only">
           Monthly results for{" "}
           {indices.map((index) => headers[index]).join(", ")}
         </caption>
         <thead>
-          <tr className="bg-brand-500 text-sm font-extrabold uppercase text-white sm:text-base">
-            <th className="w-[14%] border-r border-brand-700 px-1 py-3">
-              Date
+          <tr className="bg-brand-500 text-sm font-extrabold uppercase text-white">
+            <th
+              scope="col"
+              className="w-[12%] border-r border-brand-300 px-0.5 py-3"
+            >
+              <span>Date</span>
             </th>
             {indices.map((index) => (
               <th
                 key={headers[index]}
-                className="border-r border-brand-700 px-0.5 py-3 leading-3 last:border-r-0"
+                scope="col"
+                className="break-words border-r border-brand-300 px-0.5 py-3 leading-5 last:border-r-0 sm:px-1"
                 title={headers[index]}
+                aria-label={headers[index]}
               >
-                {headers[index].replaceAll(" ", "")}
+                <span
+                  className="block text-sm leading-5 sm:hidden"
+                >
+                  <abbr title={headers[index]} className="no-underline">{shortGameName(headers[index])}</abbr>
+                </span>
+                <span className="hidden sm:block">
+                  {headers[index]}
+                </span>
               </th>
             ))}
           </tr>
@@ -619,15 +537,18 @@ function DarkChartTable({
           {rows.map((row, rowIndex) => (
             <tr
               key={`${indices.join("-")}-${row.date}`}
-              className={rowIndex % 2 ? "bg-paper" : "bg-white"}
+              className={rowIndex % 2 ? "bg-brand-50/50" : "bg-white"}
             >
-              <th className="border-r border-t border-slate-300 px-1 py-2 text-center text-sm font-extrabold tabular-nums text-coral-600 sm:text-[10px]">
+              <th
+                scope="row"
+                className="border-r border-t border-brand-200 px-1 py-3 text-center text-base font-extrabold tabular-nums bg-brand-500 text-white"
+              >
                 {Number(row.date.split("-")[0])}
               </th>
               {indices.map((index) => (
                 <td
                   key={`${row.date}-${index}`}
-                  className="border-r border-t border-slate-300 px-0.5 py-2 text-center font-display text-[10px] font-extrabold tabular-nums text-slate-800 last:border-r-0 sm:text-xs"
+                  className="border-r border-t border-brand-200 px-0.5 py-3 text-center font-display text-base font-extrabold tabular-nums text-slate-800 last:border-r-0"
                 >
                   {row.values[index] ?? "--"}
                 </td>

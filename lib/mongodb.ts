@@ -1,19 +1,21 @@
 import mongoose from "mongoose";
 import dns from "node:dns";
 
-// MongoDB Atlas SRV lookups need working DNS resolvers in this environment.
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
+// The local resolver refuses Atlas SRV queries; use the working public resolvers.
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
+dns.promises.setServers(["1.1.1.1", "8.8.8.8"]);
+
 const MONGODB_URI = process.env.MONGODB_URI;
 
 type MongooseCache = {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
-  extraPromise?: Promise<mongoose.Connection> | null;
+  resultsPromise?: Promise<mongoose.Connection> | null;
 };
 
 declare global {
   // eslint-disable-next-line no-var
-  var mongooseCache: MongooseCache | undefined;
+  var mongooseCache: MongooseCache | undefined;    
 }
 
 const cache = global.mongooseCache ?? { conn: null, promise: null };
@@ -25,6 +27,7 @@ export async function connectToDatabase() {
 
   cache.promise ??= mongoose.connect(MONGODB_URI, {
     bufferCommands: false,
+    serverSelectionTimeoutMS: 5000,
   });
   try {
     cache.conn = await cache.promise;
@@ -35,17 +38,15 @@ export async function connectToDatabase() {
   return cache.conn;
 }
 
-export async function connectToExtraDatabase(): Promise<mongoose.Connection> {
+export async function connectToResultsDatabase(): Promise<mongoose.Connection> {
   const uri = process.env.EXTRA_GAMES_MONGODB_URI;
   if (!uri) throw new Error("EXTRA_GAMES_MONGODB_URI is not configured");
-  dns.setServers(["8.8.8.8", "1.1.1.1"]);
-  dns.promises.setServers(["8.8.8.8", "1.1.1.1"]);
-  cache.extraPromise ??= mongoose.createConnection(uri, {
+  cache.resultsPromise ??= mongoose.createConnection(uri, {
     maxPoolSize: 5,
     serverSelectionTimeoutMS: 5000,
   }).asPromise().catch((error) => {
-    cache.extraPromise = null;
+    cache.resultsPromise = null;
     throw error;
   });
-  return cache.extraPromise;
+  return cache.resultsPromise;
 }

@@ -37,6 +37,11 @@ export async function PUT(request: Request) {
     khaiwalName: clean(body.contact?.khaiwalName, 100),
     paymentNumber: clean(body.contact?.paymentNumber, 50),
     whatsappNumber: clean(body.contact?.whatsappNumber, 50),
+    headline: clean(body.contact?.headline, 180),
+    paymentOptions: clean(body.contact?.paymentOptions, 300),
+    jodiRate: clean(body.contact?.jodiRate, 100),
+    harufRate: clean(body.contact?.harufRate, 100),
+    note: clean(body.contact?.note, 500),
   };
   if (contact.whatsappNumber && !/^\+?[\d\s()-]{7,50}$/.test(contact.whatsappNumber)) {
     return NextResponse.json({ error: "Enter a valid WhatsApp number" }, { status: 400 });

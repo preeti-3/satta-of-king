@@ -8,8 +8,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#29211C",
-        paper: "#FFF7ED",
+        ink: "#16321B",
+        paper: "#F5FAF5",
         coral: {
           50: "#FFF0F2",
           100: "#FFDCE1",
@@ -18,22 +18,22 @@ const config: Config = {
         },
         charcoal: "#3B2A20",
         brand: {
-          50: "#FFF7ED",
-          100: "#FFEDD5",
-          200: "#FED7AA",
-          300: "#FDBA74",
-          400: "#FB923C",
-          500: "#C2410C",
-          600: "#B53A0A",
-          700: "#9A3412",
-          800: "#7C2D12",
-          900: "#63230E",
-          950: "#431407",
+          50: "#EDFFED",
+          100: "#DDF5DE",
+          200: "#CDE4CF",
+          300: "#A1C7A5",
+          400: "#77AC7C",
+          500: "#34883D",
+          600: "#176624",
+          700: "#075B13",
+          800: "#064D10",
+          900: "#064510",
+          950: "#04310A",
         },
-        highlight: "#FDBA74",
+        highlight: "#75D482",
       },
       boxShadow: {
-        card: "0 18px 50px rgba(124, 45, 18, 0.10)",
+        card: "0 18px 50px rgba(7, 69, 16, 0.08)",
       },
       fontFamily: {
         sans: ["var(--font-manrope)", "system-ui", "sans-serif"],

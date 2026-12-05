@@ -24,6 +24,7 @@ export type Faq = {
 };
 
 export type HomePageData = {
+  resultsUnavailable?: boolean;
   hero: {
     title: string;
     description: string;
@@ -38,6 +39,11 @@ export type HomePageData = {
     khaiwalName: string;
     paymentNumber: string;
     whatsappNumber: string;
+    headline: string;
+    paymentOptions: string;
+    jodiRate: string;
+    harufRate: string;
+    note: string;
   };
   updatedAt: string;
   games: GameResult[];

@@ -47,9 +47,14 @@ export const defaultHomePageData: HomePageData = {
     image: "",
   },
   contact: {
-    khaiwalName: "VIRAJ BHAI KHAIWAL",
+    khaiwalName: "DEVA BHAI KHAIWAL",
     paymentNumber: "",
     whatsappNumber: "",
+    headline: "सीधे सट्टा कंपनी का No1 खाईवाल",
+    paymentOptions: "PAYTM / BANK TRANSFER / PHONE PAY / GOOGLE PAY",
+    jodiRate: "10 — 960",
+    harufRate: "100 — 960",
+    note: "KHAIWAL BI APNA PARCHA COMMISSION PE BEJ SKTE HH",
   },
   updatedAt: "16 Nov 2026, 10:05 AM",
   games: games.map(([name, time, yesterday, today], index) => ({

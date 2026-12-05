@@ -14,3 +14,10 @@ export function isValidDateKey(value: string): boolean {
   const date = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
+
+export function visibleChartDays(month: string, today = istDateKey()): number {
+  if (month > today.slice(0, 7)) return 0;
+  if (month === today.slice(0, 7)) return Number(today.slice(8, 10));
+  const [year, monthNumber] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+}

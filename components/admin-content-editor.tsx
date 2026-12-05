@@ -83,12 +83,19 @@ export default function AdminContentEditor({ initialData }: { initialData: HomeP
           {form.seo.image && <img src={form.seo.image} alt="Social preview" className="max-h-48 rounded-lg border border-brand-200 object-contain" />}
         </EditorSection>
 
-        <EditorSection title="Khaiwal and contact" description="The name and contact details shown with the schedule.">
+        <EditorSection title="Khaiwal chart and contact" description="Controls the public Khaiwal chart. Edit the name, WhatsApp contact number, payment details and rates, then save the homepage.">
+          <Field label="Chart heading"><input maxLength={180} value={form.contact.headline} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, headline: event.target.value } }))} className={inputClass} /></Field>
           <Field label="Khaiwal name"><input required maxLength={100} value={form.contact.khaiwalName} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, khaiwalName: event.target.value } }))} className={inputClass} /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Payment number"><input inputMode="tel" maxLength={50} value={form.contact.paymentNumber} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, paymentNumber: event.target.value } }))} className={inputClass} /></Field>
             <Field label="WhatsApp number (with country code)"><input inputMode="tel" placeholder="+91 9876543210" maxLength={50} value={form.contact.whatsappNumber} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, whatsappNumber: event.target.value } }))} className={inputClass} /></Field>
           </div>
+          <Field label="Payment options"><input maxLength={300} value={form.contact.paymentOptions} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, paymentOptions: event.target.value } }))} className={inputClass} /></Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Jodi rate"><input maxLength={100} value={form.contact.jodiRate} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, jodiRate: event.target.value } }))} className={inputClass} /></Field>
+            <Field label="Haruf rate"><input maxLength={100} value={form.contact.harufRate} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, harufRate: event.target.value } }))} className={inputClass} /></Field>
+          </div>
+          <Field label="Chart note"><textarea rows={3} maxLength={500} value={form.contact.note} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, note: event.target.value } }))} className={inputClass} /></Field>
         </EditorSection>
 
         <EditorSection title="About content" description="Edit the heading and paragraphs shown below the monthly chart.">

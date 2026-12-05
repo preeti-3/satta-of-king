@@ -17,6 +17,11 @@ const SiteContentSchema = new Schema(
       khaiwalName: String,
       paymentNumber: String,
       whatsappNumber: String,
+      headline: String,
+      paymentOptions: String,
+      jodiRate: String,
+      harufRate: String,
+      note: String,
     },
     content: {
       title: String,
