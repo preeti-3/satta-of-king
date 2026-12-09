@@ -23,8 +23,17 @@ export type Faq = {
   answer: string;
 };
 
+export type MarketDefinition = { key: string; name: string; time: string; showOnHome: boolean };
+export type InformationSection = { id: string; title: string; body: string[] };
+export type SiteDisclaimer = { title: string; body: string[]; policyLabel: string };
+
 export type HomePageData = {
   resultsUnavailable?: boolean;
+  unavailableMarkets?: string[];
+  markets: MarketDefinition[];
+  sections: InformationSection[];
+  disclaimer: SiteDisclaimer;
+  khaiwalSchedule: { name: string; time: string }[];
   hero: {
     title: string;
     description: string;
@@ -47,6 +56,7 @@ export type HomePageData = {
   };
   updatedAt: string;
   games: GameResult[];
+  featuredGames?: GameResult[];
   chartMonthKey: string;
   chartHeaders: string[];
   chartRows: ChartRow[];

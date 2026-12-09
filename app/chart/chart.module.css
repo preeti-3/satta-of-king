@@ -1,0 +1,112 @@
+.chartPageIntro {
+  @apply mb-7 flex items-start gap-4 sm:gap-5;
+}
+
+.chartIntroIcon {
+  @apply hidden h-16 w-16 shrink-0 place-items-center rounded-2xl border border-orange-200 bg-orange-100 text-orange-800 sm:grid;
+}
+
+.chartFilterPanel {
+  @apply mb-6 rounded-xl border border-orange-200 bg-white p-5 sm:p-6;
+  box-shadow: 0 -4px 0 #f97316;
+}
+
+.chartFilterForm {
+  @apply mt-4 grid grid-cols-2 items-end gap-3 lg:grid-cols-4;
+}
+
+.chartFilterForm label {
+  @apply flex min-w-0 flex-col gap-2 text-sm font-bold text-slate-700;
+}
+
+.chartFilterForm label:nth-child(3),
+.chartFilterForm button {
+  @apply col-span-2 lg:col-span-1;
+}
+
+.chartFilterForm select {
+  @apply min-h-12 w-full rounded-lg border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900;
+}
+
+.warmButton {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-orange-700 px-4 py-3 text-sm font-extrabold text-white transition-colors hover:bg-red-800;
+}
+
+.warmOutlineButton {
+  @apply inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-orange-200 bg-white px-3 py-2 text-center text-xs font-bold text-orange-900 hover:bg-orange-50 sm:gap-2 sm:text-sm;
+}
+
+.chartRecordPanel {
+  @apply overflow-hidden rounded-xl border border-orange-200 bg-white;
+}
+
+.chartRecordHeading {
+  @apply flex flex-wrap items-center justify-between gap-3 bg-orange-700 px-4 py-5 text-white sm:px-6;
+}
+
+.chartRecordLabel {
+  @apply rounded-full bg-yellow-300 px-3 py-1 text-xs font-extrabold text-red-950;
+}
+
+.chartRecordScroll {
+  @apply max-h-[680px] overflow-auto;
+  scrollbar-color: #ed9d63 #fff7ed;
+  scrollbar-width: thin;
+}
+
+.chartRecordTable {
+  @apply w-full border-separate border-spacing-0 text-center text-base tabular-nums text-slate-900;
+}
+
+.chartRecordTable th,
+.chartRecordTable td {
+  @apply min-w-[112px] border-b border-r border-orange-100 px-3 py-3;
+}
+
+.chartRecordTable thead th {
+  @apply sticky top-0 z-10 bg-yellow-300 text-sm font-extrabold text-red-950;
+}
+
+.chartRecordTable tr > :first-child {
+  @apply sticky left-0 min-w-[86px] bg-orange-50 text-sm font-extrabold text-red-800;
+}
+
+.chartRecordTable thead tr > :first-child {
+  @apply z-20 bg-yellow-300;
+}
+
+.chartRecordTable tbody td {
+  @apply font-extrabold;
+}
+
+.chartRecordTable tbody tr:nth-child(even) td {
+  @apply bg-slate-50;
+}
+
+.chartRecordTable tbody tr:hover td {
+  @apply bg-orange-50;
+}
+
+.chartPageMonthNav {
+  @apply mt-4 grid grid-cols-[1fr_auto_1fr] gap-2 sm:gap-4;
+}
+
+.chartArchiveGrid {
+  @apply px-5 py-4 sm:px-7;
+}
+
+.chartArchiveRow {
+  @apply grid gap-2 border-b border-slate-200 py-3 last:border-0 sm:grid-cols-[60px_1fr] sm:items-center;
+}
+
+.chartArchiveRow h3 {
+  @apply font-display text-base font-extrabold text-orange-900;
+}
+
+.chartArchiveRow > div {
+  @apply grid grid-cols-2 gap-1 sm:gap-2 lg:grid-cols-4;
+}
+
+.chartArchiveRow a {
+  @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-orange-100 bg-orange-50 px-2 py-2 text-center text-sm font-bold text-orange-900 hover:border-orange-300 hover:bg-orange-100;
+}

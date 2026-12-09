@@ -10,7 +10,7 @@ const MONGODB_URI = process.env.MONGODB_URI;
 type MongooseCache = {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
-  resultsPromise?: Promise<mongoose.Connection> | null;
+  feedPromises?: Partial<Record<"extra" | "lucky", Promise<mongoose.Connection>>>;
 };
 
 declare global {
@@ -38,15 +38,17 @@ export async function connectToDatabase() {
   return cache.conn;
 }
 
-export async function connectToResultsDatabase(): Promise<mongoose.Connection> {
-  const uri = process.env.EXTRA_GAMES_MONGODB_URI;
-  if (!uri) throw new Error("EXTRA_GAMES_MONGODB_URI is not configured");
-  cache.resultsPromise ??= mongoose.createConnection(uri, {
+export async function connectToResultsDatabase(source: "extra" | "lucky" = "extra"): Promise<mongoose.Connection> {
+  const variable = source === "lucky" ? "LUCKY_MONGODB_URI" : "EXTRA_GAMES_MONGODB_URI";
+  const uri = process.env[variable];
+  if (!uri) throw new Error(`${variable} is not configured`);
+  cache.feedPromises ??= {};
+  cache.feedPromises[source] ??= mongoose.createConnection(uri, {
     maxPoolSize: 5,
     serverSelectionTimeoutMS: 5000,
   }).asPromise().catch((error) => {
-    cache.resultsPromise = null;
+    delete cache.feedPromises![source];
     throw error;
   });
-  return cache.resultsPromise;
+  return cache.feedPromises[source]!;
 }

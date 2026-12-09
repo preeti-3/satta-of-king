@@ -43,29 +43,16 @@
   .page-shell {
     @apply mx-auto w-full max-w-[1280px] px-3 sm:px-6;
   }
-
-  .nav-link {
-    @apply rounded-md py-2 transition hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white;
-  }
-}
-
-.marquee-track {
-  animation: marquee 30s linear infinite;
-}
-
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .marquee-track { animation: none; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;

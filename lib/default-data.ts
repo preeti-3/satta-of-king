@@ -1,47 +1,35 @@
 import type { HomePageData } from "./types";
+import { informationFaqs, getInformationSections, getSiteIntro } from "./site-copy";
+import { istDateKey, visibleChartDays } from "./result-dates";
+import { RESULT_GAMES, MAIN_RESULT_GAMES } from "./game-config";
+import { KHAIWAL_SCHEDULE } from "./khaiwal-chart";
 
-const games = [
-  ["Disawar", "05:10 AM", "85", "57"],
-  ["Sadar Bazar", "01:40 PM", "49", null],
-  ["Gwalior", "02:40 PM", "17", null],
-  ["Delhi Bazar", "03:10 PM", "73", null],
-  ["Delhi Matka", "03:40 PM", "45", null],
-  ["Shri Ganesh", "04:40 PM", "08", null],
-  ["Agra", "05:30 PM", "37", null],
-  ["Faridabad", "06:10 PM", "57", null],
-  ["Alwar", "07:30 PM", "79", null],
-  ["Gaziyabad", "09:30 PM", "85", null],
-  ["Dwarka", "10:35 PM", "11", null],
-  ["Gali", "11:30 PM", "81", null],
-] as const;
-
-const chartHeaders = [
-  "Disawar",
-  "Sadar Bazar",
-  "Gwalior",
-  "Delhi Bazar",
-  "Delhi Matka",
-  "Shri Ganesh",
-  "Agra",
-  "Faridabad",
-];
-
-const chartRows = Array.from({ length: 16 }, (_, index) => ({
-  date: `${String(index + 1).padStart(2, "0")}-11`,
-  values: chartHeaders.map((_, column) => {
-    if (index === 15 && column > 0) return "--";
-    return String((index * 17 + column * 23 + 31) % 100).padStart(2, "0");
-  }),
-}));
-
-export const defaultHomePageData: HomePageData = {
+export function getDefaultHomePageData(now = new Date()): HomePageData {
+  const chartHeaders = RESULT_GAMES.map(game => game.name);
+  const today = istDateKey(now);
+  const month = today.slice(0, 7);
+  const informationSections = getInformationSections(Number(today.slice(0, 4)));
+  return {
+  markets: RESULT_GAMES.map(game => ({ ...game, showOnHome: MAIN_RESULT_GAMES.some(main => main.key === game.key) })),
+  sections: informationSections.slice(1).map((section, index) => ({
+    ...section, id: ["about", "old-records", "market-records", "market-timing", "chart-terms", "chart-guide"][index],
+  })),
+  disclaimer: {
+    title: "DISCLAIMER – डिस्क्लेमर",
+    body: [
+      "SattaOfKing.com is an information website only. We do not run, host or take part in any gambling activity, and nothing on this site is an invitation to play. The data shown here is published result information and historical records. Satta may be banned or illegal in your country or state, so please follow the law where you live. Any gain or loss is your own responsibility.",
+      "यह वेबसाइट केवल जानकारी और पुराने रिकॉर्ड देखने के लिए बनाई गई है। SattaOfKing.com किसी भी जुए की गतिविधि में शामिल नहीं है और न ही किसी को खेलने के लिए कहती है। यहाँ दिखाया गया डेटा सिर्फ जानकारी के लिए है। आपके राज्य या देश में सट्टा गैरकानूनी हो सकता है, इसलिए अपने यहाँ के कानून का पालन करें। किसी भी लाभ या हानि की जिम्मेदारी आपकी अपनी होगी।",
+    ],
+    policyLabel: "Read full policy: Disclaimer Page",
+  },
+  khaiwalSchedule: KHAIWAL_SCHEDULE.map(game => ({ ...game })),
   hero: {
-    title: "Fast Satta King Results & Monthly Charts",
+    title: "Satta King Result Today | Shri Ganesh Live Satta Result | SattaofKing.Com",
     description:
-      "Check today’s game results, yesterday’s numbers, scheduled timings and monthly records in one simple, mobile-friendly place.",
+      getSiteIntro(now),
   },
   seo: {
-    title: "Satta of King — Results & Historical Charts",
+    title: "Satta King Result Today | Shri Ganesh Live Satta Result SattaofKing.Com",
     description: "Daily game results, timings and historical charts at Satta of King.",
     keywords: "satta of king, daily results, historical charts",
     image: "",
@@ -49,53 +37,28 @@ export const defaultHomePageData: HomePageData = {
   contact: {
     khaiwalName: "DEVA BHAI KHAIWAL",
     paymentNumber: "",
-    whatsappNumber: "",
+    whatsappNumber: "+91 97298 97208",
     headline: "सीधे सट्टा कंपनी का No1 खाईवाल",
     paymentOptions: "PAYTM / BANK TRANSFER / PHONE PAY / GOOGLE PAY",
     jodiRate: "10 — 960",
     harufRate: "100 — 960",
     note: "KHAIWAL BI APNA PARCHA COMMISSION PE BEJ SKTE HH",
   },
-  updatedAt: "16 Nov 2026, 10:05 AM",
-  games: games.map(([name, time, yesterday, today], index) => ({
-    name,
-    time,
-    yesterday,
-    today,
-    featured: index < 6,
-  })),
-  chartMonthKey: "2026-11",
+  updatedAt: "No results published yet",
+  games: RESULT_GAMES.map((game, index) => ({ name: game.name, time: game.time, yesterday: "--", today: null, featured: index < 6 })),
+  chartMonthKey: month,
   chartHeaders,
-  chartRows,
+  chartRows: Array.from({ length: visibleChartDays(month, today) }, (_, index) => ({
+    date: `${String(index + 1).padStart(2, "0")}-${month.slice(5)}`,
+    values: chartHeaders.map(() => "--"),
+  })),
   content: {
-    title: "A simpler way to follow daily result charts",
+    title: informationSections[0].title,
     body: [
-      "Satta of King brings daily result information, market timings and historical records into one clean dashboard. Each result is arranged by game and time so you can find the update you need without sorting through clutter.",
-      "Historical charts are organized month by month for quick comparison. The information shown here is for reference and record-keeping only; this website does not accept wagers or guarantee future outcomes.",
+      ...informationSections[0].body,
     ],
   },
-  faqs: [
-    {
-      question: "How often are results updated?",
-      answer:
-        "The dashboard can be synchronized throughout the day. Each game keeps its normal result time and the latest successful sync is shown near the results heading.",
-    },
-    {
-      question: "Can I view older result charts?",
-      answer:
-        "Yes. Use the month controls above the chart to move through available history. More months can be loaded from MongoDB as records are added.",
-    },
-    {
-      question: "Does this website offer betting or predictions?",
-      answer:
-        "No. The site is an information and historical-record portal only. It does not accept wagers, sell predictions or promise winning numbers.",
-    },
-    {
-      question: "Why does a result show ‘Waiting’?",
-      answer:
-        "Waiting means the scheduled result has not been published or synchronized yet. The value changes automatically after a successful update.",
-    },
-  ],
+  faqs: informationFaqs,
   reviews: [
     {
       name: "Rohit K.",
@@ -117,3 +80,4 @@ export const defaultHomePageData: HomePageData = {
     },
   ],
 };
+}

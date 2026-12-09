@@ -1,122 +1,55 @@
-import { defaultHomePageData } from "./default-data";
-import { RESULT_GAMES } from "./game-config";
-import { connectToDatabase } from "./mongodb";
-import { getResultRecords } from "./results";
-import { SiteContent } from "./models/site-content";
+import { getDefaultHomePageData } from "./default-data";
+import { resolveLiveCopy } from "./site-copy";
+import { getSiteContent } from "./site-content";
+import { getResultFeed } from "./results";
 import type { HomePageData } from "./types";
 import { istDateKey, visibleChartDays } from "./result-dates";
 
-function unavailableResults(): HomePageData {
-  const month = istDateKey().slice(0, 7);
-  const days = visibleChartDays(month);
-  return {
-    ...defaultHomePageData,
-    resultsUnavailable: true,
-    updatedAt: "Results temporarily unavailable",
-    games: RESULT_GAMES.map((game, index) => ({ name: game.name, time: game.time, yesterday: "--", today: null, featured: index < 6 })),
-    chartMonthKey: month,
-    chartHeaders: RESULT_GAMES.map(game => game.name),
-    chartRows: Array.from({ length: days }, (_, index) => ({
-      date: `${String(index + 1).padStart(2, "0")}-${month.slice(5)}`,
-      values: RESULT_GAMES.map(() => "--"),
-    })),
-  };
-}
-
-type StoredHomePageContent = {
-  hero?: Partial<HomePageData["hero"]>;
-  seo?: Partial<HomePageData["seo"]>;
-  contact?: Partial<HomePageData["contact"]>;
-  updatedAtLabel?: string;
-  content?: Partial<HomePageData["content"]>;
-  faqs?: HomePageData["faqs"];
-  reviews?: HomePageData["reviews"];
-};
-
 export async function getHomePageData(): Promise<HomePageData> {
-  if (!process.env.EXTRA_GAMES_MONGODB_URI && !process.env.MONGODB_URI) {
-    return unavailableResults();
-  }
-
-  try {
-    const now = new Date();
-    const today = istDateKey(now);
-    const yesterday = istDateKey(new Date(new Date(`${today}T00:00:00+05:30`).getTime() - 86400000));
-    const monthPrefix = today.slice(0, 7);
-
-    const [storedContent, resultDocuments] = await Promise.all([
-      process.env.MONGODB_URI
-        ? connectToDatabase().then(() => SiteContent.findOne({ key: "homepage" }).lean()).catch(() => null)
-        : Promise.resolve(null),
-      process.env.EXTRA_GAMES_MONGODB_URI
-        ? getResultRecords(yesterday < `${monthPrefix}-01` ? yesterday : `${monthPrefix}-01`, today)
-          .catch(() => null)
-        : Promise.resolve(null),
-    ]);
-    const content = storedContent as StoredHomePageContent | null;
-    const results = (resultDocuments ?? []) as Array<{
-      game: string;
-      date: string;
-      resultNumber: string;
-      updatedAt?: Date;
-    }>;
-    const resultByGameAndDate = new Map(
-      results.map((result) => [`${result.game}|${result.date}`, result]),
-    );
-    const games: HomePageData["games"] = RESULT_GAMES.map((game, index) => ({
-      name: game.name,
-      time: game.time,
-      yesterday:
-        resultByGameAndDate.get(`${game.key}|${yesterday}`)?.resultNumber || "--",
-      today: resultByGameAndDate.get(`${game.key}|${today}`)?.resultNumber || null,
-      featured: index < 6,
-    }));
-    const chartHeaders = RESULT_GAMES.map((game) => game.name);
-    const daysInMonth = visibleChartDays(monthPrefix, today);
-    const chartRows = Array.from({ length: daysInMonth }, (_, index) => {
+  const now = new Date();
+  const today = istDateKey(now);
+  const yesterday = istDateKey(new Date(new Date(`${today}T00:00:00+05:30`).getTime() - 86400000));
+  const month = today.slice(0, 7);
+  const [stored, feed] = await Promise.all([
+    getSiteContent().catch(() => null),
+    getResultFeed(yesterday < `${month}-01` ? yesterday : `${month}-01`, today).catch(() => null),
+  ]);
+  const defaults = getDefaultHomePageData(now);
+  const content = stored ?? defaults;
+  const markets = feed?.games ?? content.markets;
+  const records = feed?.records ?? [];
+  const results = new Map(records.map(row => [`${row.game}|${row.date}`, row.resultNumber]));
+  const featuredGames = markets.map((game, index) => ({
+    name: game.name, time: game.time, featured: index < 6,
+    yesterday: results.get(`${game.key}|${yesterday}`) ?? "--",
+    today: results.get(`${game.key}|${today}`) ?? null,
+  }));
+  const latestUpdate = records.reduce<Date | null>((latest, row) => {
+    const updated = row.updatedAt ? new Date(row.updatedAt) : null;
+    return updated && !Number.isNaN(updated.getTime()) && (!latest || updated > latest) ? updated : latest;
+  }, null);
+  const resolve = (text: string) => resolveLiveCopy(text, now);
+  return {
+    ...defaults, ...content,
+    markets,
+    resultsUnavailable: !feed || feed.unavailableMarkets.length === markets.length,
+    unavailableMarkets: feed?.unavailableMarkets ?? markets.map(game => game.name),
+    hero: { title: resolve(content.hero.title), description: resolve(content.hero.description) },
+    seo: { ...content.seo, title: resolve(content.seo.title), description: resolve(content.seo.description) },
+    content: { title: resolve(content.content.title), body: content.content.body.map(resolve) },
+    sections: content.sections.map(section => ({ ...section, title: resolve(section.title), body: section.body.map(resolve) })),
+    disclaimer: { ...content.disclaimer, title: resolve(content.disclaimer.title), body: content.disclaimer.body.map(resolve) },
+    faqs: content.faqs.map(faq => ({ question: resolve(faq.question), answer: resolve(faq.answer) })),
+    games: featuredGames.filter((_, index) => markets[index].showOnHome),
+    featuredGames,
+    chartMonthKey: month,
+    chartHeaders: markets.map(game => game.name),
+    chartRows: Array.from({ length: visibleChartDays(month, today) }, (_, index) => {
       const day = String(index + 1).padStart(2, "0");
-      const date = `${monthPrefix}-${day}`;
-      return {
-        date: `${day}-${today.slice(5, 7)}`,
-        values: RESULT_GAMES.map(
-          (game) =>
-            resultByGameAndDate.get(`${game.key}|${date}`)?.resultNumber || "--",
-        ),
-      };
-    });
-    const latestUpdate = results.reduce<Date | null>((latest, result) => {
-      if (!result.updatedAt) return latest;
-      const updatedAt = new Date(result.updatedAt);
-      return !latest || updatedAt > latest ? updatedAt : latest;
-    }, null);
-
-    return {
-      ...defaultHomePageData,
-      resultsUnavailable: resultDocuments === null,
-      hero: { ...defaultHomePageData.hero, ...content?.hero },
-      seo: { ...defaultHomePageData.seo, ...content?.seo },
-      contact: { ...defaultHomePageData.contact, ...content?.contact },
-      updatedAt: latestUpdate
-        ? new Intl.DateTimeFormat("en-IN", {
-            dateStyle: "medium",
-            timeStyle: "short",
-            timeZone: "Asia/Kolkata",
-          }).format(latestUpdate)
-        : resultDocuments === null ? "Results temporarily unavailable" : content?.updatedAtLabel || "No results published yet",
-      games,
-      chartMonthKey: monthPrefix,
-      chartHeaders,
-      chartRows,
-      content: { ...defaultHomePageData.content, ...content?.content },
-      faqs: content?.faqs?.length
-        ? (content.faqs as HomePageData["faqs"])
-        : defaultHomePageData.faqs,
-      reviews: content?.reviews?.length
-        ? (content.reviews as HomePageData["reviews"])
-        : defaultHomePageData.reviews,
-    };
-  } catch (error) {
-    console.error("Falling back to local homepage content:", error);
-    return unavailableResults();
-  }
+      return { date: `${day}-${month.slice(5)}`, values: markets.map(game => results.get(`${game.key}|${month}-${day}`) ?? "--") };
+    }),
+    updatedAt: latestUpdate
+      ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(latestUpdate)
+      : !feed ? "Results temporarily unavailable" : "No results published yet",
+  };
 }

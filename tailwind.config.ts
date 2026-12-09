@@ -10,13 +10,6 @@ const config: Config = {
       colors: {
         ink: "#16321B",
         paper: "#F5FAF5",
-        coral: {
-          50: "#FFF0F2",
-          100: "#FFDCE1",
-          500: "#F7435E",
-          600: "#DA040C",
-        },
-        charcoal: "#3B2A20",
         brand: {
           50: "#EDFFED",
           100: "#DDF5DE",
@@ -30,7 +23,6 @@ const config: Config = {
           900: "#064510",
           950: "#04310A",
         },
-        highlight: "#75D482",
       },
       boxShadow: {
         card: "0 18px 50px rgba(7, 69, 16, 0.08)",

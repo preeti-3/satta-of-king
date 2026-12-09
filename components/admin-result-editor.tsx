@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { RESULT_GAMES } from "@/lib/game-config";
 import { istDateKey } from "@/lib/result-dates";
 
 type ResultRow = { key: string; name: string; resultNumber: string };
@@ -17,6 +16,13 @@ export default function AdminResultEditor() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setRevision(value => value + 1);
+    window.addEventListener("site-content-saved", refresh);
+    return () => window.removeEventListener("site-content-saved", refresh);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -28,13 +34,13 @@ export default function AdminResultEditor() {
         const body = await response.json();
         if (response.status === 401) { window.location.href = "/admin/login"; return null; }
         if (!response.ok) throw new Error(body.error || "Unable to load results");
-        return body as { games: ResultRow[] };
+        return body as { games: ResultRow[]; unavailableMarkets?: string[] };
       })
-      .then((body) => { if (active && body) { setRows(body.games); setError(""); } })
+      .then((body) => { if (active && body) { setRows(body.games); setError(body.unavailableMarkets?.length ? `Feed unavailable for ${body.unavailableMarkets.join(", ")}. You can still save a manual result.` : ""); } })
       .catch((failure) => { if (active) setError(failure instanceof Error ? failure.message : "Unable to load results"); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [date]);
+  }, [date, revision]);
 
   const selectGame = (key: string) => {
     setGame(key);
@@ -65,7 +71,7 @@ export default function AdminResultEditor() {
       if (response.status === 401) { window.location.href = "/admin/login"; return; }
       if (!response.ok) throw new Error(body.error || "Unable to save result");
       setRows((current) => current.map((row) => row.key === game ? { ...row, resultNumber } : row));
-      setMessage(`${RESULT_GAMES.find((item) => item.key === game)?.name ?? "Game"} result ${body.updated ? "updated" : "added"} for ${date}.`);
+      setMessage(`${rows.find((item) => item.key === game)?.name ?? "Game"} result ${body.updated ? "updated" : "added"} for ${date}.`);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Unable to save result");
     } finally {
@@ -90,7 +96,7 @@ export default function AdminResultEditor() {
         <label className="block text-sm font-bold">Game *
           <select required disabled={loading} value={game} onChange={(event) => selectGame(event.target.value)} className={inputClass}>
             <option value="">{loading ? "Loading games…" : "Select Game"}</option>
-            {RESULT_GAMES.map((item) => <option key={item.key} value={item.key}>{item.name}</option>)}
+            {rows.map((item) => <option key={item.key} value={item.key}>{item.name}</option>)}
           </select>
         </label>
         <label className="block text-sm font-bold">Result Number *

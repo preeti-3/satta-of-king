@@ -1,17 +1,18 @@
 "use client";
+import styles from "./home-page.module.css";
 
-import { useEffect, useState } from "react";
-import LiveResultCards from "./live-result-cards";
-import KhaiwalChart from "./khaiwal-chart";
-import type { HomePageData } from "@/lib/types";
-import { hindiGameName, shortGameName } from "@/lib/game-labels";
+import { hindiGameName } from "@/lib/game-labels";
 import {
-  ChartIcon,
-  ChevronIcon,
-  ClockIcon,
-  CrownIcon,
-  ShieldIcon,
-} from "./icons";
+  getMainChartColumns,
+  getRemainingChartColumns,
+} from "@/lib/monthly-chart";
+import type { HomePageData } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { ChevronIcon } from "./icons";
+import InformationSections from "./information-sections";
+import KhaiwalChart from "./khaiwal-chart";
+import LiveResultCards from "./live-result-cards";
+import SiteHeader from "./site-header";
 
 const MONTHS = [
   "January",
@@ -27,7 +28,7 @@ const MONTHS = [
   "November",
   "December",
 ];
-const MIN_CHART_YEAR = 2021;
+const MIN_CHART_YEAR = 2014;
 
 export default function HomePage({
   data: initialData,
@@ -50,7 +51,11 @@ export default function HomePage({
   const [chartYear, setChartYear] = useState(
     Number(data.chartMonthKey.slice(0, 4)),
   );
+  const [monthInput, setMonthInput] = useState(chartMonth);
+  const [yearInput, setYearInput] = useState(chartYear);
   const [chartRows, setChartRows] = useState(data.chartRows);
+  const [chartHeaders, setChartHeaders] = useState(data.chartHeaders);
+  const [chartUnavailable, setChartUnavailable] = useState(data.unavailableMarkets ?? []);
   const [chartError, setChartError] = useState("");
   const [chartLoading, setChartLoading] = useState(false);
   const selectedMonthKey = `${chartYear}-${String(chartMonth + 1).padStart(2, "0")}`;
@@ -60,6 +65,8 @@ export default function HomePage({
   useEffect(() => {
     if (selectedMonthKey === data.chartMonthKey) {
       setChartRows(data.chartRows);
+      setChartHeaders(data.chartHeaders);
+      setChartUnavailable(data.unavailableMarkets ?? []);
       setChartError("");
       setChartLoading(false);
       return;
@@ -70,11 +77,13 @@ export default function HomePage({
       .then(async (response) => {
         const body = await response.json();
         if (!response.ok) throw new Error(body.error || "Unable to load chart");
-        return body as { rows: HomePageData["chartRows"] };
+        return body as { rows: HomePageData["chartRows"]; headers: string[]; unavailableMarkets: string[] };
       })
       .then((body) => {
         if (active) {
           setChartRows(body.rows);
+          setChartHeaders(body.headers);
+          setChartUnavailable(body.unavailableMarkets);
           setChartError("");
         }
       })
@@ -92,14 +101,15 @@ export default function HomePage({
     return () => {
       active = false;
     };
-  }, [selectedMonthKey, data.chartMonthKey, data.chartRows]);
+  }, [selectedMonthKey, data.chartMonthKey, data.chartRows, data.chartHeaders, data.unavailableMarkets]);
   const featuredGames = data.games.filter((game) => game.featured).slice(0, 6);
-  const chartIndices = data.chartHeaders.map((_, index) => index);
-  const chartMidpoint = Math.ceil(chartIndices.length / 2);
-  const chartGroups = [
-    chartIndices.slice(0, chartMidpoint),
-    chartIndices.slice(chartMidpoint),
-  ].filter((indices) => indices.length > 0);
+  const mainDailyGames = data.games;
+  const chartColumns = getMainChartColumns(chartHeaders);
+  const remainingChartColumns = getRemainingChartColumns(chartHeaders);
+  useEffect(() => {
+    setMonthInput(chartMonth);
+    setYearInput(chartYear);
+  }, [chartMonth, chartYear]);
   const canGoPrevious = chartYear > MIN_CHART_YEAR || chartMonth > 0;
   const canGoNext =
     chartYear < maxYear || (chartYear === maxYear && chartMonth < maxMonth);
@@ -118,52 +128,15 @@ export default function HomePage({
         Skip to results
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-brand-900 bg-brand-700 pt-[env(safe-area-inset-top)] text-white">
-        <div className="page-shell flex min-h-16 items-center justify-between gap-3 py-2">
-          <a
-            href="#main-content"
-            className="flex min-w-0 items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/10 text-white shadow-sm">
-              <CrownIcon className="h-5 w-5" />
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate font-display text-[15px] font-extrabold leading-none tracking-[-0.03em] sm:text-lg">
-                SATTA OF KING
-              </span>
-            </span>
-          </a>
-          <nav
-            className="hidden items-center gap-6 text-sm font-bold text-white md:flex"
-            aria-label="Primary navigation"
-          >
-            <a className="nav-link" href="#results">
-              Results
-            </a>
-            <a className="nav-link" href="#schedule">
-              Schedule
-            </a>
-            <a className="nav-link" href="#upcoming">
-              Upcoming
-            </a>
-            <a className="nav-link" href="#faq">
-              FAQs
-            </a>
-          </nav>
-          <a
-            href="#monthly-chart"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-white px-3.5 text-sm font-extrabold text-brand-700 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 sm:px-5"
-          >
-            <ChartIcon className="h-4 w-4" /> View chart
-          </a>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section
-        className="overflow-hidden border-b border-brand-200 bg-brand-50 text-brand-900"
+        className="overflow-hidden border-b border-amber-300 bg-amber-100 text-amber-950"
         aria-label="Latest result updates"
       >
-        <div className="marquee-track flex w-max items-center py-2.5 motion-reduce:transform-none">
+        <div
+          className={`${styles.marqueeTrack} flex w-max items-center py-2.5 motion-reduce:transform-none`}
+        >
           {[...featuredGames, ...featuredGames].map((game, index) => (
             <span
               key={`${game.name}-${index}`}
@@ -185,109 +158,65 @@ export default function HomePage({
       <section
         id="main-content"
         tabIndex={-1}
-        className="bg-white outline-none"
+        className="bg-gradient-to-br from-sky-50 via-white to-violet-50 outline-none"
       >
-        <div className="page-shell py-5 text-center sm:py-10">
-          <nav
-            className="mb-5 grid grid-cols-2 gap-3 md:hidden"
-            aria-label="Quick links"
-          >
-            <a href="#monthly-chart" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-2 text-base font-extrabold text-white shadow-sm hover:bg-brand-800">
-              <ChartIcon className="h-5 w-5" />
-              Result chart
-            </a>
-            <a href="#upcoming" className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-700 px-2 text-base font-extrabold text-white shadow-sm hover:bg-brand-800">
-              <ClockIcon className="h-5 w-5" />
-              Upcoming games
-            </a>
-          </nav>
-          <h1 className="mx-auto max-w-5xl text-balance font-display text-[28px] font-extrabold leading-[1.16] tracking-[-0.045em] text-brand-950 sm:text-4xl lg:text-[46px]">
+        <div className="page-shell py-3 text-center sm:py-8">
+          <h1 className="mx-auto max-w-5xl text-balance font-display text-[24px] font-bold leading-[1.16] tracking-[-0.045em] text-brand-950 sm:text-4xl lg:text-[46px]">
             {data.hero.title}
           </h1>
-          <p className="mx-auto mt-3 max-w-4xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+          <p className="mx-auto mt-1 sm:mt-3 max-w-4xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
             {data.hero.description}
+          </p>
+          <h2 className="sm:mt-5 mt-3 text-base font-bold text-brand-950 sm:text-xl">
+            SUPER FAST SATTA KING — LIVE RESULT
+          </h2>
+          <p
+            lang="hi"
+            className="sm:mt-2 mt-1 text-sm font-semibold text-slate-600 sm:text-base"
+          >
+            दिल्ली सत्ता | दिल्ली सट्टा दिसावर | दिल्ली सट्टा किंग
           </p>
           <LiveResultCards data={data} />
         </div>
       </section>
 
-      <div className="page-shell py-4 sm:py-6">
-        <div className="flex items-start gap-3 border-l-4 border-brand-600 bg-brand-50 px-3.5 py-3 text-xs leading-5 text-slate-700 sm:px-5 sm:text-sm sm:leading-6">
-          <ShieldIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
-          <p>
-            <strong className="text-ink">Disclaimer:</strong> This independent
-            information portal displays public result records only. It does not
-            accept wagers or guarantee future outcomes.
-          </p>
-        </div>
-        <p className="mt-3 flex items-center justify-center gap-2 text-xs font-bold text-emerald-700 sm:text-sm">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          Updated: {data.updatedAt} IST
-        </p>
-      </div>
-
       <section id="results" className="page-shell pb-8 sm:pb-12">
-        <div className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
-          <div className="border border-brand-700 bg-brand-700 px-3 py-3 text-center text-white sm:px-5 sm:py-4">
-            <h2 className="font-display text-base font-extrabold sm:text-xl">
-              Today’s fast game results
+        <div className="overflow-hidden border border-slate-400 bg-white shadow-sm">
+          <div className="border border-blue-800 bg-blue-700 px-2 py-3 text-center text-white sm:px-5 sm:py-4">
+            <h2 className="font-display text-base font-bold sm:text-xl">
+              SATTA KING RESULT CHARTS YESTERDAY / TODAY
             </h2>
-            <p className="mt-1 text-sm font-semibold text-brand-100 sm:text-xs">
-              Yesterday and today results by scheduled time
+            <p className="mt-1 text-sm text-orange-100 sm:text-xs">
+              Yahan aap <strong>sabhi markets ka time</strong>,{" "}
+              <strong>kal ka satta result</strong> aur{" "}
+              <strong>aaj ka Satta result</strong> ek hi jagah check kar sakte
+              hain. Purane <strong>record chart</strong> bhi dekh sakte hain.
             </p>
           </div>
-          <div className="grid grid-cols-[1.45fr_.65fr_.65fr] bg-brand-50 px-3 py-3 text-sm font-extrabold text-brand-950 sm:px-5">
-            <span>Game / time</span>
-            <span className="text-center">Yesterday</span>
-            <span className="text-center">Today</span>
-          </div>
-          <div>
-            {data.games.map((game, index) => (
-              <article
-                key={game.name}
-                className={`grid min-h-[104px] grid-cols-[1.45fr_.65fr_.65fr] items-center border-b border-brand-200 px-3 py-2.5 last:border-b-0 sm:px-5 ${index === 0 ? "border-l-4 border-l-brand-700 bg-brand-50" : "even:bg-brand-50/50"}`}
-              >
-                <div className="min-w-0 pr-2">
-                  <h3 lang="hi" className="text-lg font-extrabold leading-snug">
-                    {hindiGameName(game.name)}
-                  </h3>
-                  <p className="mt-1 text-sm font-semibold text-slate-600">
-                    {game.name}
-                  </p>
-                  <p className="mt-1 flex items-center gap-1 font-semibold text-slate-600 text-sm">
-                    <ClockIcon className="h-3 w-3 shrink-0" />
-                    {game.time}
-                  </p>
-                </div>
-                <p className="text-center font-display text-3xl font-extrabold tabular-nums text-red-600">
-                  {game.yesterday}
-                </p>
-                <p className="text-center font-display text-3xl font-extrabold tabular-nums text-green-700">
-                  {game.today ?? "XX"}
-                </p>
-              </article>
-            ))}
-          </div>
+          <DailyGameList games={mainDailyGames} label="Main game results" />
         </div>
       </section>
 
-      <KhaiwalChart contact={data.contact} />
+      <KhaiwalChart contact={data.contact} schedule={data.khaiwalSchedule} />
 
-      <section
-        id="monthly-chart"
-        className="bg-paper py-8 text-ink sm:py-12"
-      >
+      <section id="monthly-chart" className="bg-paper py-8 text-ink sm:py-12">
         <div className="page-shell">
-          <div className="overflow-hidden rounded-2xl border border-brand-300 bg-white shadow-card">
-            <div className="border-b border-brand-200 bg-brand-50 px-4 py-6 text-center text-brand-900">
-              <div className="flex items-center justify-center gap-2">
-                <ChartIcon className="h-5 w-5" />
-                <h2 className="font-display text-lg font-extrabold uppercase sm:text-2xl">
-                  {MONTHS[chartMonth]} month chart {chartYear}
-                </h2>
-              </div>
-              <p className="mt-1 text-base text-brand-900">
-                Browse monthly records with the previous and next buttons below
+          <div className={styles.monthlyChartPanel}>
+            {chartUnavailable.length > 0 && <p role="status" className="bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-950">Results temporarily unavailable for: {chartUnavailable.join(", ")}.</p>}
+            <div className={styles.monthlyChartHeading}>
+              <h2 id="monthly-chart-title">
+                Satta King Results {MONTHS[chartMonth]} {chartYear} Record —{" "}
+                <span lang="hi">सट्टा किंग चार्ट रिकॉर्ड</span>
+              </h2>
+              <p>
+                Explore the monthly <strong>Satta King chart</strong> for
+                popular markets, including{" "}
+                <strong>
+                  Sadar Bazar, Gwalior, Delhi Bazar, Delhi Matka, Shri Ganesh,
+                  Agra, Faridabad, Alwar, Ghaziabad, Dwarka and Gali
+                </strong>
+                . Check monthly result records and previous chart details in one
+                place.
               </p>
             </div>
 
@@ -300,163 +229,129 @@ export default function HomePage({
               </p>
             )}
             {chartLoading ? (
-              <p className="p-10 text-center text-sm font-semibold text-slate-500">
+              <p
+                role="status"
+                className="p-10 text-center text-sm font-semibold text-slate-500"
+              >
                 Loading chart…
               </p>
-            ) : chartGroups.length ? (
-              <div className="grid gap-2 p-1.5 sm:p-2 lg:grid-cols-2">
-                {chartGroups.map((indices) => (
-                  <MonthlyChartTable
-                    key={indices.join("-")}
-                    headers={data.chartHeaders}
-                    indices={indices}
-                    rows={chartRows}
-                  />
-                ))}
+            ) : chartColumns.length || remainingChartColumns.length ? (
+              <div className="space-y-4">
+                {chartColumns.length > 0 && (
+                  <MonthlyChartTable columns={chartColumns} rows={chartRows} />
+                )}
+                {remainingChartColumns.length > 0 && (
+                  <div>
+                    <MonthlyChartTable
+                      columns={remainingChartColumns}
+                      rows={chartRows}
+                      scrollable
+                    />
+                  </div>
+                )}
               </div>
             ) : (
               <div className="px-4 py-10 text-center text-sm font-semibold text-slate-500">
                 No game records available for this month.
               </div>
             )}
-
-            <div className="grid grid-cols-2 border-t border-brand-200 bg-white">
-              <button
-                type="button"
-                disabled={!canGoPrevious}
-                onClick={() => moveChartMonth(-1)}
-                className="flex min-h-14 items-center justify-center gap-2 border-r border-brand-200 text-xs sm:text-base font-extrabold text-brand-700 transition hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-30"
-              >
-                <ChevronIcon className="h-4 w-4 rotate-90" />
-                {MONTHS[(chartMonth + 11) % 12]}{" "}
-                {chartMonth === 0 ? chartYear - 1 : chartYear}
-              </button>
-              <button
-                type="button"
-                disabled={!canGoNext}
-                onClick={() => moveChartMonth(1)}
-                className="flex min-h-14 items-center justify-center gap-2 text-xs sm:text-base font-extrabold text-brand-700 transition hover:bg-brand-100 disabled:cursor-not-allowed disabled:opacity-30"
-              >
-                {MONTHS[(chartMonth + 1) % 12]}{" "}
-                {chartMonth === 11 ? chartYear + 1 : chartYear}
-                <ChevronIcon className="h-4 w-4 -rotate-90" />
-              </button>
-            </div>
           </div>
-        </div>
-      </section>
-
-      <section className="border-t border-brand-200 bg-paper py-8 sm:py-12">
-        <div className="page-shell space-y-6">
-          <article className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm">
-            <header className="bg-brand-700 px-4 py-4 text-center text-white">
-              <h2 className="font-display text-xl font-extrabold sm:text-2xl">
-                {data.content.title}
-              </h2>
-            </header>
-            <div className="space-y-3 p-4 text-sm leading-6 text-slate-600 sm:p-6 sm:text-base sm:leading-7">
-              {data.content.body.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </article>
-
-          <section
-            className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm"
-            aria-labelledby="reviews-title"
+          <div className={styles.chartMonthNavigation}>
+            <button
+              type="button"
+              disabled={!canGoPrevious}
+              onClick={() => moveChartMonth(-1)}
+              className={styles.chartActionButton}
+            >
+              <ChevronIcon className="h-4 w-4 rotate-90" />
+              {MONTHS[(chartMonth + 11) % 12]}{" "}
+              {chartMonth === 0 ? chartYear - 1 : chartYear}
+            </button>
+            <button
+              type="button"
+              disabled={!canGoNext}
+              onClick={() => moveChartMonth(1)}
+              className={styles.chartActionButton}
+            >
+              {MONTHS[(chartMonth + 1) % 12]}{" "}
+              {chartMonth === 11 ? chartYear + 1 : chartYear}
+              <ChevronIcon className="h-4 w-4 -rotate-90" />
+            </button>
+          </div>
+          <button
+            type="button"
+            className={`${styles.chartActionButton} mt-3 w-full`}
+            onClick={() => {
+              setChartMonth(maxMonth);
+              setChartYear(maxYear);
+            }}
           >
-            <header className="bg-brand-700 px-4 py-4 text-center text-white">
-              <h2
-                id="reviews-title"
-                className="font-display text-xl font-extrabold sm:text-2xl"
-              >
-                What readers say
-              </h2>
-            </header>
-            <div className="grid gap-3 p-3 md:grid-cols-3 sm:p-5">
-              {data.reviews.map((review) => (
-                <article
-                  key={review.name}
-                  className="rounded-xl border border-brand-200 bg-brand-50 p-4"
-                >
-                  <div
-                    className="text-xs tracking-wider text-amber-500"
-                    aria-label={`${review.rating} out of 5 stars`}
-                  >
-                    {Array.from({ length: 5 }, (_, index) => (
-                      <span
-                        key={index}
-                        className={
-                          index < review.rating ? "opacity-100" : "opacity-20"
-                        }
-                      >
-                        ★
-                      </span>
-                    ))}
-                  </div>
-                  <blockquote className="mt-3 text-sm font-semibold leading-6 text-slate-600">
-                    “{review.quote}”
-                  </blockquote>
-                  <p className="mt-3 text-xs font-extrabold text-ink">
-                    {review.name}{" "}
-                    <span className="font-semibold text-slate-400">
-                      · {review.location}
-                    </span>
-                  </p>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section
-            id="faq"
-            className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm"
+            View the latest chart for {MONTHS[maxMonth]} {maxYear}
+          </button>
+          <form
+            className={styles.chartMonthPicker}
+            onSubmit={(event) => {
+              event.preventDefault();
+              setChartMonth(
+                yearInput === maxYear
+                  ? Math.min(monthInput, maxMonth)
+                  : monthInput,
+              );
+              setChartYear(yearInput);
+            }}
           >
-            <header className="bg-brand-700 px-4 py-4 text-center text-white">
-              <h2 className="font-display text-xl font-extrabold sm:text-2xl">
-                Frequently Asked Questions
-              </h2>
-            </header>
-            <div className="grid gap-3 p-3 lg:grid-cols-2 sm:p-5">
-              {data.faqs.map((faq, index) => (
-                <article
-                  key={faq.question}
-                  className="rounded-lg border border-brand-200 bg-brand-50 p-4"
-                >
-                  <h3 className="text-sm font-extrabold text-brand-900">
-                    {index + 1}. {faq.question}
-                  </h3>
-                  <p className="mt-2 text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">
-                    {faq.answer}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <aside
-            className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm"
-            aria-labelledby="important-disclaimer"
-          >
-            <header className="bg-brand-700 px-4 py-4 text-center text-white">
-              <h2
-                id="important-disclaimer"
-                className="font-display text-xl font-extrabold sm:text-2xl"
-              >
-                Important Disclaimer
-              </h2>
-            </header>
-            <p className="p-4 text-center text-sm leading-6 text-slate-600 sm:p-6 sm:text-base sm:leading-7">
-              This website is an independent informational portal. It does not
-              run games, accept bets, provide guaranteed numbers, or claim
-              affiliation with any market or organization. Visitors are
-              responsible for following the laws that apply in their location.
+            <p className="col-span-full text-center font-extrabold">
+              Select a month and year (Current: {MONTHS[chartMonth]} {chartYear}
+              ).
             </p>
-          </aside>
+            <label>
+              <span className="sr-only">Month</span>
+              <select
+                value={monthInput}
+                onChange={(event) => setMonthInput(Number(event.target.value))}
+              >
+                {MONTHS.map((month, index) => (
+                  <option
+                    key={month}
+                    value={index}
+                    disabled={yearInput === maxYear && index > maxMonth}
+                  >
+                    {month}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className="sr-only">Year</span>
+              <select
+                value={yearInput}
+                onChange={(event) => {
+                  const year = Number(event.target.value);
+                  setYearInput(year);
+                  if (year === maxYear && monthInput > maxMonth)
+                    setMonthInput(maxMonth);
+                }}
+              >
+                {Array.from(
+                  { length: maxYear - MIN_CHART_YEAR + 1 },
+                  (_, index) => MIN_CHART_YEAR + index,
+                ).map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className={styles.chartActionButton}>
+              Go
+            </button>
+          </form>
         </div>
       </section>
 
-      <footer className="bg-brand-900 py-7 text-white">
+      <InformationSections data={data} />
+
+      <footer className="bg-slate-900 py-7 text-white">
         <div className="page-shell text-center">
           <p className="font-display text-sm font-extrabold text-white">
             SATTA OF KING
@@ -467,91 +362,124 @@ export default function HomePage({
           </p>
         </div>
       </footer>
-      <nav className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-brand-200 bg-white px-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-lg md:hidden" aria-label="Mobile navigation">
-        <a href="#main-content" className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl text-sm font-extrabold text-brand-700 hover:bg-brand-50 focus-visible:bg-brand-50">
-          <CrownIcon className="h-6 w-6" />
-          <span>Home</span>
-        </a>
-        <a href="#results" className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl text-sm font-extrabold text-brand-700 hover:bg-brand-50 focus-visible:bg-brand-50">
-          <ChartIcon className="h-6 w-6" />
-          <span>Results</span>
-        </a>
-        <a href="#upcoming" className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl text-sm font-extrabold text-brand-700 hover:bg-brand-50 focus-visible:bg-brand-50">
-          <ClockIcon className="h-6 w-6" />
-          <span>Upcoming</span>
-        </a>
-        <a href="#monthly-chart" className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl text-sm font-extrabold text-brand-700 hover:bg-brand-50 focus-visible:bg-brand-50">
-          <ChartIcon className="h-6 w-6" />
-          <span>Chart</span>
-        </a>
-      </nav>
     </main>
   );
 }
 
-function MonthlyChartTable({
-  headers,
-  indices,
-  rows,
+function DailyGameList({
+  games,
+  label,
 }: {
-  headers: string[];
-  indices: number[];
-  rows: HomePageData["chartRows"];
+  games: HomePageData["games"];
+  label: string;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-brand-200">
-      <table className="w-full table-fixed border-collapse">
+    <section aria-label={label} className="border-t border-slate-400">
+      <div
+        lang="hi"
+        className="grid grid-cols-[1.2fr_1fr_1fr] bg-yellow-400 text-center text-sm font-extrabold text-black"
+      >
+        <span className="border-r border-slate-400 px-1 py-2">
+          सट्टा का नाम
+        </span>
+        <span className="border-r border-slate-400 px-1 py-2">कल आया था</span>
+        <span className="px-1 py-2">आज का रिज़ल्ट</span>
+      </div>
+      <div>
+        {games.map((game) => (
+          <article
+            key={game.name}
+            className="grid min-h-[54px] grid-cols-[1.2fr_1fr_1fr] items-stretch border-b border-slate-400 bg-slate-50 text-black last:border-b-0"
+          >
+            <div className="flex min-w-0 flex-col items-center justify-center border-r border-slate-400 bg-gradient-to-b from-orange-600 to-orange-400 px-1 py-2 text-center text-sm font-extrabold sm:text-base">
+              <h3 className="uppercase leading-5">{game.name}</h3>
+              <p className="mt-0.5 text-xs font-bold leading-4 sm:text-sm">
+                {game.time}
+              </p>
+            </div>
+            <p className="flex items-center justify-center border-r border-slate-400 px-1 text-center text-xl font-extrabold tabular-nums">
+              {game.yesterday}
+            </p>
+            <p className="flex items-center justify-center px-1 text-center text-xl font-extrabold tabular-nums">
+              {game.today ?? (
+                <span
+                  className={styles.resultWaitBadge}
+                  aria-label="Waiting for result"
+                >
+                  WAIT
+                </span>
+              )}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function MonthlyChartTable({
+  columns,
+  rows,
+  scrollable = false,
+}: {
+  columns: ReturnType<typeof getMainChartColumns>;
+  rows: HomePageData["chartRows"];
+  scrollable?: boolean;
+}) {
+  return (
+    <div
+      className={`${styles.monthlyChartTablePanel} ${scrollable ? styles.monthlyChartTableScroll : ""}`}
+      role={scrollable ? "region" : undefined}
+      aria-label={
+        scrollable
+          ? "Monthly results table, scroll horizontally to see all games"
+          : undefined
+      }
+      tabIndex={scrollable ? 0 : undefined}
+    >
+      <table
+        className={styles.monthlyResultsTable}
+        style={
+          scrollable ? { minWidth: `${48 + columns.length * 96}px` } : undefined
+        }
+      >
         <caption className="sr-only">
-          Monthly results for{" "}
-          {indices.map((index) => headers[index]).join(", ")}
+          Monthly results for {columns.map((column) => column.name).join(", ")}
         </caption>
         <thead>
-          <tr className="bg-brand-500 text-sm font-extrabold uppercase text-white">
-            <th
-              scope="col"
-              className="w-[12%] border-r border-brand-300 px-0.5 py-3"
-            >
+          <tr>
+            <th scope="col" className={styles.chartDate}>
               <span>Date</span>
             </th>
-            {indices.map((index) => (
-              <th
-                key={headers[index]}
-                scope="col"
-                className="break-words border-r border-brand-300 px-0.5 py-3 leading-5 last:border-r-0 sm:px-1"
-                title={headers[index]}
-                aria-label={headers[index]}
-              >
-                <span
-                  className="block text-sm leading-5 sm:hidden"
-                >
-                  <abbr title={headers[index]} className="no-underline">{shortGameName(headers[index])}</abbr>
-                </span>
-                <span className="hidden sm:block">
-                  {headers[index]}
-                </span>
+            {columns.map((column) => (
+              <th key={column.label} scope="col" title={column.name}>
+                {scrollable ? (
+                  <span className="block [overflow-wrap:normal]">
+                    {column.name}
+                  </span>
+                ) : (
+                  <>
+                    <abbr
+                      title={column.name}
+                      className="no-underline lg:hidden"
+                    >
+                      {column.label}
+                    </abbr>
+                    <span className="hidden lg:inline">{column.name}</span>
+                  </>
+                )}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, rowIndex) => (
-            <tr
-              key={`${indices.join("-")}-${row.date}`}
-              className={rowIndex % 2 ? "bg-brand-50/50" : "bg-white"}
-            >
-              <th
-                scope="row"
-                className="border-r border-t border-brand-200 px-1 py-3 text-center text-base font-extrabold tabular-nums bg-brand-500 text-white"
-              >
+          {rows.map((row) => (
+            <tr key={row.date}>
+              <th scope="row" className={styles.chartDate}>
                 {Number(row.date.split("-")[0])}
               </th>
-              {indices.map((index) => (
-                <td
-                  key={`${row.date}-${index}`}
-                  className="border-r border-t border-brand-200 px-0.5 py-3 text-center font-display text-base font-extrabold tabular-nums text-slate-800 last:border-r-0"
-                >
-                  {row.values[index] ?? "--"}
-                </td>
+              {columns.map((column) => (
+                <td key={column.label}>{row.values[column.index] ?? "--"}</td>
               ))}
             </tr>
           ))}

@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import type { HomePageData } from "@/lib/types";
+import type { EditableSiteContent } from "@/lib/site-content";
 import { CrownIcon } from "./icons";
 import AdminResultEditor from "./admin-result-editor";
 
 const inputClass = "min-h-11 w-full rounded-lg border border-brand-200 bg-white px-3 py-2.5 text-base text-ink outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 
-export default function AdminContentEditor({ initialData }: { initialData: HomePageData }) {
+export default function AdminContentEditor({ initialData }: { initialData: EditableSiteContent }) {
   const [form, setForm] = useState({
     hero: initialData.hero,
     seo: initialData.seo,
@@ -15,6 +15,10 @@ export default function AdminContentEditor({ initialData }: { initialData: HomeP
     content: initialData.content,
     faqs: initialData.faqs,
     reviews: initialData.reviews,
+    markets: initialData.markets,
+    sections: initialData.sections,
+    disclaimer: initialData.disclaimer,
+    khaiwalSchedule: initialData.khaiwalSchedule,
   });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -37,6 +41,8 @@ export default function AdminContentEditor({ initialData }: { initialData: HomeP
         return;
       }
       if (!response.ok) throw new Error(result.error || "Unable to save homepage content");
+      setForm(result.content);
+      window.dispatchEvent(new Event("site-content-saved"));
       setMessage("Homepage content saved successfully.");
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "Unable to save homepage content");
@@ -65,7 +71,7 @@ export default function AdminContentEditor({ initialData }: { initialData: HomeP
       <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6"><AdminResultEditor /></div>
       <form onSubmit={save} className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6">
         <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm leading-6 text-brand-900">
-          Edit the public homepage content here. Use the result editor below to publish or correct dated game results.
+          Site content, market settings and manual result corrections are saved to the site database. Shirdi Dham, Kaliyar, Shakti Peeth and Mathura use the Lucky feed; other built-in markets use the extra-games feed. Use {"{{date}}"} and {"{{year}}"} in text for automatic dates.
         </div>
         {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
         {message && <p aria-live="polite" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">{message}</p>}
@@ -73,6 +79,41 @@ export default function AdminContentEditor({ initialData }: { initialData: HomeP
         <EditorSection title="Homepage introduction" description="Controls the title and description at the top of the homepage.">
           <Field label="Main title"><input required maxLength={180} value={form.hero.title} onChange={(event) => setForm((current) => ({ ...current, hero: { ...current.hero, title: event.target.value } }))} className={inputClass} /></Field>
           <Field label="Description"><textarea required rows={4} maxLength={1200} value={form.hero.description} onChange={(event) => setForm((current) => ({ ...current, hero: { ...current.hero, description: event.target.value } }))} className={inputClass} /></Field>
+        </EditorSection>
+
+        <EditorSection title="Markets and timings" description="Add markets here, then publish their results in the result editor. Built-in feed keys must stay unchanged.">
+          {form.markets.map((market, index) => <div key={index} className="grid gap-3 rounded-lg border border-brand-100 bg-brand-50 p-3 sm:grid-cols-3">
+            <Field label="Market name"><input required maxLength={100} value={market.name} onChange={event => setForm(current => ({ ...current, markets: current.markets.map((item, i) => i === index ? { ...item, name: event.target.value } : item) }))} className={inputClass} /></Field>
+            <Field label="Key (blank creates from name)"><input maxLength={80} value={market.key} onChange={event => setForm(current => ({ ...current, markets: current.markets.map((item, i) => i === index ? { ...item, key: event.target.value } : item) }))} className={inputClass} /></Field>
+            <Field label="Result time (IST)"><input required placeholder="01:40 PM" value={market.time} onChange={event => setForm(current => ({ ...current, markets: current.markets.map((item, i) => i === index ? { ...item, time: event.target.value } : item) }))} className={inputClass} /></Field>
+            <label className="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" checked={market.showOnHome} onChange={event => setForm(current => ({ ...current, markets: current.markets.map((item, i) => i === index ? { ...item, showOnHome: event.target.checked } : item) }))} />Show in homepage result list</label>
+            <button type="button" onClick={() => setForm(current => ({ ...current, markets: current.markets.filter((_, i) => i !== index) }))} className="min-h-11 text-sm font-bold text-red-700">Remove market</button>
+          </div>)}
+          <button type="button" disabled={form.markets.length >= 100} onClick={() => setForm(current => ({ ...current, markets: [...current.markets, { key: "", name: "", time: "", showOnHome: true }] }))} className="min-h-11 rounded-lg border border-brand-300 bg-brand-50 px-4 text-sm font-bold text-brand-700">Add market</button>
+        </EditorSection>
+
+        <EditorSection title="Lower-page content sections" description="Edit the market descriptions, record-chart guide and chart terms. Separate paragraphs with a blank line; keep a single newline for list items.">
+          {form.sections.map((section, index) => <div key={section.id} className="space-y-3 rounded-lg border border-brand-100 bg-brand-50 p-3">
+            <Field label="Section title"><input required maxLength={180} value={section.title} onChange={event => setForm(current => ({ ...current, sections: current.sections.map((item, i) => i === index ? { ...item, title: event.target.value } : item) }))} className={inputClass} /></Field>
+            <Field label="Paragraphs"><textarea required rows={5} value={section.body.join("\n\n")} onChange={event => setForm(current => ({ ...current, sections: current.sections.map((item, i) => i === index ? { ...item, body: event.target.value.split("\n\n") } : item) }))} className={inputClass} /></Field>
+            <button type="button" onClick={() => setForm(current => ({ ...current, sections: current.sections.filter((_, i) => i !== index) }))} className="min-h-11 text-sm font-bold text-red-700">Remove section</button>
+          </div>)}
+          <button type="button" disabled={form.sections.length >= 20} onClick={() => setForm(current => ({ ...current, sections: [...current.sections, { id: `section-${Date.now()}`, title: "", body: [""] }] }))} className="min-h-11 rounded-lg border border-brand-300 bg-brand-50 px-4 text-sm font-bold text-brand-700">Add content section</button>
+        </EditorSection>
+
+        <EditorSection title="Disclaimer" description="This text appears above the homepage content and on the disclaimer page.">
+          <Field label="Heading"><input required maxLength={180} value={form.disclaimer.title} onChange={event => setForm(current => ({ ...current, disclaimer: { ...current.disclaimer, title: event.target.value } }))} className={inputClass} /></Field>
+          <Field label="Paragraphs (separate with a blank line)"><textarea required rows={6} value={form.disclaimer.body.join("\n\n")} onChange={event => setForm(current => ({ ...current, disclaimer: { ...current.disclaimer, body: event.target.value.split("\n\n") } }))} className={inputClass} /></Field>
+          <Field label="Policy link label"><input required maxLength={180} value={form.disclaimer.policyLabel} onChange={event => setForm(current => ({ ...current, disclaimer: { ...current.disclaimer, policyLabel: event.target.value } }))} className={inputClass} /></Field>
+        </EditorSection>
+
+        <EditorSection title="Khaiwal schedule" description="These contact-card timings are editable separately from the public result times.">
+          {form.khaiwalSchedule.map((game, index) => <div key={index} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+            <Field label="Market name"><input required value={game.name} onChange={event => setForm(current => ({ ...current, khaiwalSchedule: current.khaiwalSchedule.map((item, i) => i === index ? { ...item, name: event.target.value } : item) }))} className={inputClass} /></Field>
+            <Field label="Time (IST)"><input required value={game.time} onChange={event => setForm(current => ({ ...current, khaiwalSchedule: current.khaiwalSchedule.map((item, i) => i === index ? { ...item, time: event.target.value } : item) }))} className={inputClass} /></Field>
+            <button type="button" onClick={() => setForm(current => ({ ...current, khaiwalSchedule: current.khaiwalSchedule.filter((_, i) => i !== index) }))} className="min-h-11 self-end text-sm font-bold text-red-700">Remove</button>
+          </div>)}
+          <button type="button" onClick={() => setForm(current => ({ ...current, khaiwalSchedule: [...current.khaiwalSchedule, { name: "", time: "" }] }))} className="min-h-11 rounded-lg border border-brand-300 bg-brand-50 px-4 text-sm font-bold text-brand-700">Add timing</button>
         </EditorSection>
 
         <EditorSection title="Search and sharing" description="These values appear in search results and social link previews.">
@@ -83,19 +124,12 @@ export default function AdminContentEditor({ initialData }: { initialData: HomeP
           {form.seo.image && <img src={form.seo.image} alt="Social preview" className="max-h-48 rounded-lg border border-brand-200 object-contain" />}
         </EditorSection>
 
-        <EditorSection title="Khaiwal chart and contact" description="Controls the public Khaiwal chart. Edit the name, WhatsApp contact number, payment details and rates, then save the homepage.">
+        <EditorSection title="Khaiwal chart and WhatsApp" description="Edit the chart heading, Khaiwal name and number shown on the WhatsApp button, then save the homepage. Include the country code.">
           <Field label="Chart heading"><input maxLength={180} value={form.contact.headline} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, headline: event.target.value } }))} className={inputClass} /></Field>
           <Field label="Khaiwal name"><input required maxLength={100} value={form.contact.khaiwalName} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, khaiwalName: event.target.value } }))} className={inputClass} /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Payment number"><input inputMode="tel" maxLength={50} value={form.contact.paymentNumber} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, paymentNumber: event.target.value } }))} className={inputClass} /></Field>
-            <Field label="WhatsApp number (with country code)"><input inputMode="tel" placeholder="+91 9876543210" maxLength={50} value={form.contact.whatsappNumber} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, whatsappNumber: event.target.value } }))} className={inputClass} /></Field>
+            <Field label="WhatsApp button number (with country code)"><input type="tel" inputMode="tel" placeholder="+91 97298 97208" maxLength={50} value={form.contact.whatsappNumber} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, whatsappNumber: event.target.value } }))} className={inputClass} /></Field>
           </div>
-          <Field label="Payment options"><input maxLength={300} value={form.contact.paymentOptions} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, paymentOptions: event.target.value } }))} className={inputClass} /></Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Jodi rate"><input maxLength={100} value={form.contact.jodiRate} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, jodiRate: event.target.value } }))} className={inputClass} /></Field>
-            <Field label="Haruf rate"><input maxLength={100} value={form.contact.harufRate} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, harufRate: event.target.value } }))} className={inputClass} /></Field>
-          </div>
-          <Field label="Chart note"><textarea rows={3} maxLength={500} value={form.contact.note} onChange={(event) => setForm((current) => ({ ...current, contact: { ...current.contact, note: event.target.value } }))} className={inputClass} /></Field>
         </EditorSection>
 
         <EditorSection title="About content" description="Edit the heading and paragraphs shown below the monthly chart.">

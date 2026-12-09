@@ -37,7 +37,9 @@ export function getFeaturedResult(games: GameResult[], now: Date): GameResult | 
   const ordered = [...games].sort((a, b) => scheduledMinutes(a.time) - scheduledMinutes(b.time));
   return [...ordered].reverse().find(game => scheduledMinutes(game.time) <= minutes && isPublishedResult(game.today))
     ?? [...ordered].reverse().find(game => isPublishedResult(game.today))
-    ?? [...ordered].reverse().find(game => scheduledMinutes(game.time) <= minutes)
-    ?? ordered[0]
+    ?? (() => {
+      const previous = [...ordered].reverse().find(game => isPublishedResult(game.yesterday));
+      return previous ? { ...previous, today: previous.yesterday } : null;
+    })()
     ?? null;
 }

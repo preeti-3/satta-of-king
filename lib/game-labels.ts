@@ -22,23 +22,3 @@ const HINDI_GAME_NAMES: Record<string, string> = {
 export function hindiGameName(name: string): string {
   return HINDI_GAME_NAMES[name.trim().toLowerCase()] ?? name;
 }
-
-const SHORT_GAME_NAMES: Record<string, string> = {
-  disawar: "DSWR",
-  disawer: "DSWR",
-  "shirdi dham": "SHRD",
-  kaliyar: "KLYR",
-  "delhi bazar": "DLBZ",
-  "shri ganesh": "SHGN",
-  faridabad: "FRBD",
-  "shakti peeth": "SKTP",
-  ghaziabad: "GZBD",
-  gaziyabad: "GZBD",
-  mathura: "MTHR",
-  gali: "GALI",
-};
-
-export function shortGameName(name: string): string {
-  return SHORT_GAME_NAMES[name.trim().toLowerCase()]
-    ?? name.replace(/\s+/g, "").slice(0, 4).toUpperCase();
-}

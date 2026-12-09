@@ -1,0 +1,16 @@
+.yearTable th,
+.yearTable td {
+  @apply min-w-[70px] px-2 py-2;
+}
+
+.yearTable tr > :first-child {
+  @apply min-w-[52px];
+}
+
+.yearTable tbody tr .invalidDate {
+  @apply bg-stone-100 text-stone-400;
+}
+
+.yearTable tbody tr .futureDate {
+  @apply bg-orange-50/50 text-slate-400;
+}

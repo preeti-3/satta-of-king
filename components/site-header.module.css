@@ -1,0 +1,17 @@
+.siteHeader {
+  border-bottom: 3px solid #facc15;
+  background: linear-gradient(110deg, #c2410c, #c62b20);
+}
+
+.siteHeader .navLink:hover,
+.siteHeader .navLink[aria-current="page"] {
+  color: #fef08a;
+}
+
+.siteHeaderAction {
+  @apply bg-yellow-300 text-red-950 transition-colors hover:bg-yellow-200 focus-visible:outline-white;
+}
+
+.navLink {
+  @apply rounded-md py-2 transition hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white;
+}

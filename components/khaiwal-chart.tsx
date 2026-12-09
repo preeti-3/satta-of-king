@@ -1,77 +1,52 @@
 import type { HomePageData } from "@/lib/types";
-import { KHAIWAL_SCHEDULE } from "@/lib/khaiwal-chart";
-import { ArrowRightIcon, ChartIcon, ClockIcon, CrownIcon } from "./icons";
+import { ClockIcon, CrownIcon } from "./icons";
 
-export default function KhaiwalChart({ contact }: { contact: HomePageData["contact"] }) {
+export default function KhaiwalChart({ contact, schedule }: { contact: HomePageData["contact"]; schedule: HomePageData["khaiwalSchedule"] }) {
+  const title = (
+    <span className="flex items-center justify-center gap-1.5 text-center text-base font-extrabold uppercase leading-6 text-slate-800 sm:text-lg">
+      <CrownIcon className="h-4 w-4 shrink-0" />
+      <span className="min-w-0 break-words">{contact.khaiwalName}</span>
+      <CrownIcon className="h-4 w-4 shrink-0" />
+    </span>
+  );
+
   return (
-    <section id="schedule" className="border-y border-brand-200 bg-gradient-to-b from-amber-50 via-paper to-brand-50 py-8 sm:py-12">
+    <section id="schedule" className="py-4 sm:py-6">
       <div className="page-shell">
-        <div className="mx-auto max-w-lg overflow-hidden rounded-3xl border border-brand-300 bg-white shadow-xl shadow-brand-900/10">
-          <div aria-hidden="true" className="h-1.5 bg-gradient-to-r from-amber-300 via-orange-400 to-amber-300" />
-          <header className="bg-gradient-to-br from-brand-900 via-brand-700 to-teal-800 px-4 py-6 text-center text-white sm:px-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/40 bg-white/10 px-3 py-1.5 text-sm font-bold text-amber-100">
-              <ClockIcon className="h-4 w-4" /> Khaiwal timings
-            </span>
-            {contact.headline && <p lang="hi" className="mt-4 text-base font-bold leading-7 text-brand-50">{contact.headline}</p>}
-            <div className="mt-3 flex items-center justify-center gap-2">
-              <CrownIcon className="h-6 w-6 shrink-0 text-amber-300" />
-              <h2 className="min-w-0 break-words font-display text-xl font-extrabold leading-snug sm:text-2xl">{contact.khaiwalName}</h2>
-              <CrownIcon className="h-6 w-6 shrink-0 text-amber-300" />
-            </div>
+        <div className="mx-auto w-full max-w-[388px] rounded-lg border-2 border-amber-500 bg-gradient-to-b from-[#ffdf00] via-[#fff09a] to-[#fffef2] px-3 pb-3 pt-2 text-slate-800">
+          <header>
+            {contact.headline && <p lang="hi" className="text-center text-sm font-semibold leading-5">{contact.headline}</p>}
+            <h2>{title}</h2>
           </header>
 
-          <div className="space-y-4 p-3 sm:p-5">
-            <div className="overflow-hidden rounded-2xl border border-brand-200">
-              <div className="flex items-center justify-between gap-2 border-b border-brand-200 bg-brand-50 px-3 py-3 sm:px-4">
-                <h3 className="text-base font-extrabold text-brand-900">Game timings / समय</h3>
-                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-sm font-extrabold text-amber-900">IST</span>
+          <div className="mx-auto my-2 max-w-[280px]" aria-label="Khaiwal game timings in IST">
+            {schedule.map((game) => (
+              <div key={game.name} className="flex min-h-7 items-baseline gap-1 text-base font-bold leading-7">
+                <ClockIcon className="h-3 w-3 shrink-0 self-center text-pink-500" />
+                <span lang="hi" className="shrink-0">{game.name}</span>
+                <span aria-hidden="true" className="min-w-1 flex-1 border-b border-dashed border-slate-700" />
+                <span className="shrink-0 tabular-nums">{game.time.replace(/^0/, "").toLowerCase()}</span>
               </div>
-              {KHAIWAL_SCHEDULE.map((game) => (
-                <div key={game.name} className="flex min-h-14 items-center justify-between gap-2 border-b border-brand-100 px-3 py-2.5 even:bg-brand-50/50 last:border-b-0 sm:px-4">
-                  <span lang="hi" className="flex min-w-0 items-center gap-2 text-base font-bold text-brand-950">
-                    <ClockIcon className="h-4 w-4 shrink-0 text-brand-600" />
-                    {game.name}
-                  </span>
-                  <span className="shrink-0 rounded-lg bg-amber-50 px-2 py-1.5 text-sm font-extrabold tabular-nums text-amber-900 sm:px-3 sm:text-base">{game.time}</span>
-                </div>
-              ))}
-            </div>
-
-            {contact.paymentOptions && (
-              <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 text-center text-sky-950">
-                <h3 className="text-base font-extrabold">Payment options</h3>
-                <p className="mt-2 break-words text-base font-semibold leading-7">{contact.paymentOptions}</p>
-              </div>
-            )}
-
-            {(contact.jodiRate || contact.harufRate) && (
-              <div className="rounded-2xl border border-orange-200 bg-gradient-to-br from-amber-50 to-orange-50 p-3 sm:p-4">
-                <h3 className="mb-3 flex items-center justify-center gap-2 text-base font-extrabold text-orange-950"><ChartIcon className="h-5 w-5 text-orange-700" />Rate list</h3>
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                  {contact.jodiRate && <div className="rounded-xl border border-orange-200 bg-white p-3 text-center"><p lang="hi" className="text-base font-bold text-orange-900">जोड़ी रेट</p><p className="mt-2 break-words text-lg font-extrabold tabular-nums text-brand-900">{contact.jodiRate}</p></div>}
-                  {contact.harufRate && <div className="rounded-xl border border-orange-200 bg-white p-3 text-center"><p lang="hi" className="text-base font-bold text-orange-900">हरूफ रेट</p><p className="mt-2 break-words text-lg font-extrabold tabular-nums text-brand-900">{contact.harufRate}</p></div>}
-                </div>
-              </div>
-            )}
-
-            {contact.note && <p className="rounded-xl border-l-4 border-amber-400 bg-amber-50 p-3 text-base font-semibold leading-7 text-amber-950"><span className="font-extrabold">NOTE: </span>{contact.note}</p>}
-
-            {(contact.whatsappNumber || contact.paymentNumber) && (
-              <div className="space-y-3 text-center">
-                {contact.whatsappNumber && (
-                  <a className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl bg-brand-700 px-3 py-3 font-bold text-white hover:bg-brand-800" href={`https://wa.me/${contact.whatsappNumber.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">
-                    <span className="text-sm text-brand-50">Contact / WhatsApp</span>
-                    <span className="break-all text-xl tabular-nums">{contact.whatsappNumber}</span>
-                  </a>
-                )}
-                {contact.paymentNumber && <p className="break-words rounded-xl border border-sky-200 bg-sky-50 p-3 text-base font-bold text-sky-950">Payment number: {contact.paymentNumber}</p>}
-              </div>
-            )}
-
-            <a href="#results" className="flex min-h-14 items-center justify-center gap-2 rounded-xl border border-amber-400 bg-amber-300 px-3 py-3 text-base font-extrabold text-brand-950 shadow-sm transition-colors hover:bg-amber-400">
-              RESULT LINK · परिणाम देखें <ArrowRightIcon className="h-5 w-5 shrink-0" />
-            </a>
+            ))}
           </div>
+          <div aria-hidden="true">{title}</div>
+
+          {contact.whatsappNumber && (
+            <div className="mt-3 text-center">
+              <p lang="hi" className="text-lg font-bold leading-6 text-blue-600">संपर्क करने के लिए नीचे लिंक पर क्लिक करें</p>
+              <a className="relative mx-auto mt-3 flex min-h-12 w-fit min-w-[190px] items-center justify-center rounded-full bg-[#00c928] py-1.5 pl-14 pr-6 text-center shadow-sm hover:bg-green-600 focus-visible:outline-blue-700" href={`https://wa.me/${contact.whatsappNumber.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">
+                <span className="absolute -left-1 grid h-14 w-14 place-items-center rounded-full border-4 border-white bg-[#00c928] shadow-sm">
+                  <svg viewBox="0 0 24 24" className="h-9 w-9 text-white" fill="none" aria-hidden="true">
+                    <path d="M20 11.5a8.5 8.5 0 0 1-12.4 7.6L3 20.5l1.4-4.6A8.5 8.5 0 1 1 20 11.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                    <path d="M8 7.5c-.7.8-.3 2.9 1.6 4.8 1.9 1.9 4 2.3 4.8 1.6l.9-1.1-2-1.1-.8.7c-.9-.3-2-1.4-2.3-2.3l.7-.8-1.1-2L8 7.5Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span className="text-sm font-extrabold leading-4"><span className="block text-black">WhatsApp</span><span className="block text-white">{contact.whatsappNumber}</span></span>
+              </a>
+            </div>
+          )}
+
+
         </div>
       </div>
     </section>

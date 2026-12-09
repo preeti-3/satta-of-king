@@ -1,0 +1,115 @@
+.root {
+  background: #f8f8f6;
+}
+
+.root :where(article, aside)[id] {
+  @apply scroll-mt-24;
+}
+
+.disclaimer {
+  @apply border-y border-orange-200 py-3 text-center text-sm font-extrabold leading-6 sm:text-base sm:leading-7;
+  color: #321a1c;
+  background: #fffcf5;
+}
+
+.disclaimer h2 {
+  @apply mb-2 font-serif text-lg font-extrabold text-red-950;
+}
+
+.disclaimer p + p {
+  @apply mt-2;
+}
+
+.policyLink {
+  @apply mt-2 inline-flex min-h-11 items-center font-extrabold underline underline-offset-4;
+}
+
+.content {
+  @apply space-y-3 py-3;
+}
+
+.content > :global(#faq) {
+  @apply mt-4;
+}
+
+.panel {
+  @apply min-w-0 overflow-hidden rounded-lg border border-stone-200 bg-white;
+}
+
+.heading {
+  @apply flex items-center justify-start gap-2 border-b border-orange-100 bg-orange-50/70 px-3 py-2 text-left;
+  color: #873016;
+  box-shadow: inset 3px 0 #ea580c;
+}
+
+.heading h2 {
+  @apply font-display text-base font-extrabold leading-6 tracking-tight sm:text-lg;
+}
+
+.copy {
+  @apply space-y-2 px-3 py-3 text-left text-sm leading-6 text-slate-700;
+}
+
+.copy strong {
+  @apply font-extrabold text-slate-800;
+}
+
+.quickLinks {
+  @apply flex flex-wrap items-center justify-start gap-x-3 border-t border-stone-100 px-3 py-1 text-sm text-slate-700;
+}
+
+.quickLinks a {
+  @apply inline-flex  items-center gap-4 font-bold text-orange-800 underline-offset-2 hover:underline;
+}
+
+.markets {
+  @apply grid grid-cols-1 gap-x-5 px-3 pb-2 text-left text-sm leading-5 text-slate-700 lg:grid-cols-2;
+}
+
+.marketRow {
+  @apply grid grid-cols-[108px_minmax(0,1fr)] items-start gap-3 border-t border-stone-100 py-2.5 sm:grid-cols-[125px_minmax(0,1fr)];
+}
+
+.marketRow > a {
+  @apply flex min-h-6 items-center justify-between gap-1 text-orange-900 underline-offset-2 hover:underline;
+}
+
+.marketRow > a span {
+  @apply text-xs text-orange-600;
+}
+
+.marketRow p {
+  @apply min-w-0;
+}
+
+.popularLinks {
+  @apply mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4;
+}
+
+.popularLinks a {
+  @apply flex min-h-11 items-center justify-between gap-2 rounded-md border border-orange-100 bg-orange-50/60 px-3 py-2 text-sm font-bold leading-5 text-orange-900 hover:border-orange-300 hover:bg-orange-100;
+}
+
+.popularLinks a span {
+  @apply shrink-0 text-orange-600;
+}
+
+.terms > div {
+  @apply grid gap-1 border-t border-stone-100 py-2 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4;
+}
+
+.terms dt {
+  @apply font-extrabold text-slate-800;
+}
+
+.guideList {
+  @apply mt-2 grid list-disc gap-x-8 gap-y-1 pl-5 marker:text-orange-600 sm:grid-cols-2;
+}
+
+.guideNote {
+  @apply mt-2 border-l-2 border-amber-400 bg-amber-50 px-3 py-1 text-xs leading-6 text-amber-950;
+}
+
+.articles {
+  @apply space-y-3;
+}
