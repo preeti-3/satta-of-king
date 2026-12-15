@@ -26,6 +26,8 @@ export async function connectToDatabase() {
   if (cache.conn) return cache.conn;
 
   cache.promise ??= mongoose.connect(MONGODB_URI, {
+    autoIndex: false,
+    autoCreate: false,
     bufferCommands: false,
     serverSelectionTimeoutMS: 5000,
   });
@@ -44,6 +46,8 @@ export async function connectToResultsDatabase(source: "extra" | "lucky" = "extr
   if (!uri) throw new Error(`${variable} is not configured`);
   cache.feedPromises ??= {};
   cache.feedPromises[source] ??= mongoose.createConnection(uri, {
+    autoIndex: false,
+    autoCreate: false,
     maxPoolSize: 5,
     serverSelectionTimeoutMS: 5000,
   }).asPromise().catch((error) => {

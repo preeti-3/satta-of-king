@@ -5,3 +5,5 @@ npm-debug.log*
 .DS_Store
 
 .vercel
+.npm-cache/
+scripts/.cache/

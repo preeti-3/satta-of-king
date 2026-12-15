@@ -10,8 +10,10 @@ import { getResultFeed } from "@/lib/results";
 import { istDateKey, visibleChartDays } from "@/lib/result-dates";
 import { hindiGameName } from "@/lib/game-labels";
 import { yearlyChartHref } from "@/lib/yearly-chart";
+import ResultsRefresh from "@/components/results-refresh";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export const metadata: Metadata = {
   title:
     "Satta King Record Chart – Monthly Records 2014 Onwards | Satta Of King",
@@ -137,6 +139,7 @@ export default async function ChartPage({
 
   return (
     <main className="min-h-screen bg-paper text-ink">
+      <ResultsRefresh enabled={monthKey === today.slice(0, 7)} />
       <a
         href="#chart-filters"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3"

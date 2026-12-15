@@ -11,7 +11,8 @@ import { buildYearlyChartRows, CHART_MONTHS, FIRST_CHART_YEAR, parseYearlyChartS
 import styles from "../chart.module.css";
 import yearlyStyles from "./yearly-chart.module.css";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 type Props = { params: Promise<{ slug: string }> };
 const getMarkets = cache(getResultCatalog);
 

@@ -22,4 +22,3 @@ export const OTHER_RESULT_GAMES = [
 
 export const RESULT_GAMES = [...MAIN_RESULT_GAMES, ...OTHER_RESULT_GAMES];
 
-export const LUCKY_GAME_KEYS = new Set(["shirdi-dham", "kaliyar", "shakti-peeth", "mathura"]);

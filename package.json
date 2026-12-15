@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:results": "node --import ./tests/register-typescript.mjs --test --test-isolation=none tests/results.test.mjs"
   },
   "dependencies": {
     "mongoose": "^8.8.1",
