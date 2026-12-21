@@ -31,7 +31,7 @@ export async function PUT(request: Request) {
 
   const hero = {
     title: clean(body.hero?.title, 180),
-    description: clean(body.hero?.description, 1200),
+    description: "",
   };
   const seo = {
     title: clean(body.seo?.title, 180),
@@ -92,7 +92,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Complete the disclaimer and enter valid schedule names and times" }, { status: 400 });
   }
 
-  if (!hero.title || !hero.description || !seo.title || !seo.description || !contact.khaiwalName || !content.title || !content.body.length || !faqs.length) {
+  if (!hero.title || !seo.title || !seo.description || !contact.khaiwalName || !content.title || !content.body.length || !faqs.length) {
     return NextResponse.json({ error: "Complete the title, description, about content and at least one FAQ" }, { status: 400 });
   }
 

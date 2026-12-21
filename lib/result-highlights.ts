@@ -1,9 +1,29 @@
 ﻿import type { GameResult } from "./types";
 
+import { MAIN_RESULT_GAMES } from "./game-config";
+
 function scheduledMinutes(time: string): number {
   const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!match) return 0;
   return (Number(match[1]) % 12 + (match[3].toUpperCase() === "PM" ? 12 : 0)) * 60 + Number(match[2]);
+}
+
+// Keep feed-only markets out of the main hero.
+export function getHeroGames(games: GameResult[], now: Date) {
+  const names = new Set<string>(MAIN_RESULT_GAMES.map(game => game.name.toLowerCase()));
+  const main = games.filter(game => names.has(game.name.trim().toLowerCase()));
+  const latestFirst = [...main].sort((a, b) => scheduledMinutes(b.time) - scheduledMinutes(a.time));
+  const published = latestFirst.filter(game => isPublishedResult(game.today));
+  const previous = latestFirst.filter(game => !isPublishedResult(game.today) && isPublishedResult(game.yesterday));
+  const waiting = main.filter(game => !isPublishedResult(game.today) && !isPublishedResult(game.yesterday));
+  return {
+    current: [...published, ...previous, ...waiting].slice(0, 1).map(game => ({
+      game,
+      previousDay: !isPublishedResult(game.today) && isPublishedResult(game.yesterday),
+      result: isPublishedResult(game.today) ? game.today : isPublishedResult(game.yesterday) ? game.yesterday : null,
+    })),
+    upcoming: getUpcomingGames(main, now).slice(0, 2),
+  };
 }
 
 export function isPublishedResult(value: string | null | undefined): boolean {

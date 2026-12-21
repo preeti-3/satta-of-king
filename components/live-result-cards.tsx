@@ -2,15 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { HomePageData } from "@/lib/types";
-import {
-  getFeaturedResult,
-  getUpcomingGames,
-  isPublishedResult,
-} from "@/lib/result-highlights";
-import { hindiGameName } from "@/lib/game-labels";
+import { getHeroGames } from "@/lib/result-highlights";
+import styles from "./live-result-cards.module.css";
 
 export default function LiveResultCards({ data }: { data: HomePageData }) {
-  const [games, setGames] = useState(data.games);
   const [featuredGames, setFeaturedGames] = useState(
     data.featuredGames ?? data.games,
   );
@@ -19,7 +14,6 @@ export default function LiveResultCards({ data }: { data: HomePageData }) {
     Boolean(data.resultsUnavailable),
   );
   useEffect(() => {
-    setGames(data.games);
     setFeaturedGames(data.featuredGames ?? data.games);
   }, [data.games, data.featuredGames]);
   useEffect(() => {
@@ -37,7 +31,6 @@ export default function LiveResultCards({ data }: { data: HomePageData }) {
         if (response.ok) {
           const next: HomePageData = await response.json();
           if (!controller.signal.aborted) {
-            setGames(next.games);
             setFeaturedGames(next.featuredGames ?? next.games);
             setRefreshFailed(Boolean(next.resultsUnavailable));
             window.dispatchEvent(
@@ -68,94 +61,35 @@ export default function LiveResultCards({ data }: { data: HomePageData }) {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
-  const game = now
-    ? getFeaturedResult(featuredGames, now)
-    : (featuredGames.find((item) => isPublishedResult(item.today)) ?? null);
-  const published = isPublishedResult(game?.today);
-  const upcoming = now ? getUpcomingGames(games, now)[0] : null;
+  const highlights = now ? getHeroGames(featuredGames, now) : null;
 
   return (
-    <section
-      aria-label="Today's featured result"
-      className="mx-auto mt-5 max-w-2xl sm:mt-6"
-    >
-      <div className="relative flex overflow-hidden rounded-2xl border-2 border-violet-300 bg-violet-100 p-0 text-center text-violet-900 shadow-sm">
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 via-violet-500 to-orange-400"
-        />
-        <div
-          aria-live="polite"
-          aria-atomic="true"
-          className="min-w-0 flex-1 bg-violet-100 px-2 py-5 sm:px-5"
-        >
-          <h2
-            lang="hi"
-            className="flex min-h-10 items-center justify-center break-words text-2xl font-extrabold leading-snug sm:text-3xl"
-          >
-            {game
-              ? hindiGameName(game.name)
-              : now
-                ? "परिणाम की प्रतीक्षा"
-                : "परिणाम लोड हो रहा है"}
-          </h2>
-          <p className="mt-1 flex items-start justify-center text-base font-bold uppercase leading-6 sm:min-h-6">
-            {game?.name ?? "Result awaited"}
-          </p>
-          {published ? (
-            <p className="mx-auto mt-2 flex h-20 w-24 items-center justify-center rounded-xl border border-violet-200 bg-white font-display text-5xl font-extrabold leading-none tabular-nums">
-              {game?.today}
-            </p>
-          ) : (
-            <p className="mx-auto mt-2 flex h-20 w-24 items-center justify-center rounded-xl border border-violet-200 bg-white">
-              <WaitingClock />
-            </p>
-          )}
-          <p className="mt-3 text-base font-semibold">
-            {game ? `${game.time} IST` : "Today's market update"}
-          </p>
-          {!published && refreshFailed && (
-            <p className="mt-2 text-sm font-bold">
-              Results unavailable. Retrying…
-            </p>
-          )}
-        </div>
-        <section
-          id="upcoming"
-          aria-label="Next upcoming game"
-          className="min-w-0 flex-1 bg-amber-100 text-orange-900 scroll-mt-24 border-l border-amber-300 px-2 py-5 sm:px-5"
-        >
-          {upcoming ? (
-            <>
-              <h3
-                lang="hi"
-                className="flex min-h-10 items-center justify-center break-words text-2xl font-extrabold leading-snug sm:text-3xl"
-              >
-                {hindiGameName(upcoming.game.name)}
-              </h3>
-              <p className="mt-1 flex items-start justify-center text-base font-bold uppercase leading-6 sm:min-h-6">
-                {upcoming.game.name}
-              </p>
-              <div className="mx-auto mt-2 flex h-20 w-24 items-center justify-center rounded-xl border border-amber-200 bg-white">
-                <WaitingClock />
-              </div>
-              <p className="mt-3 text-base font-semibold">
-                {upcoming.game.time} IST
-              </p>
-              {upcoming.tomorrow && (
-                <p className="mt-1 text-sm font-semibold">Tomorrow</p>
-              )}
-            </>
-          ) : (
-            <p className="mt-2 text-base">
-              {now ? "No upcoming games scheduled" : "Loading next game…"}
-            </p>
-          )}
+    <section aria-label="Main market highlights" className={styles.results}>
+      <div className={styles.rows}>
+        <section aria-label="Current result" aria-live="polite" aria-atomic="true">
+          {highlights ? highlights.current.map(({ game, result, previousDay }) => (
+            <article key={game.name} className={styles.row}>
+              <h2 className={styles.name}>{game.name}</h2>
+              {result ? <p className={styles.number}>{result}</p> : <div className={styles.waiting}><WaitingClock /></div>}
+              <p className={styles.meta}>{previousDay ? "Yesterday" : result ? "Today" : "Result awaited"} | {game.time} IST</p>
+            </article>
+          )) : <p role="status" className={styles.status}>Loading results...</p>}
+          {highlights && !highlights.current.length && <p className={styles.status}>No main market results available.</p>}
+        </section>
+        <section id="upcoming" aria-label="Next two upcoming games" className={styles.upcoming}>
+          {highlights ? highlights.upcoming.map(({ game, tomorrow }) => (
+            <article key={game.name} className={styles.row}>
+              <h3 className={styles.name}>{game.name}</h3>
+              <div className={styles.waiting}><WaitingClock /></div>
+              <p className={styles.meta}>{tomorrow ? "Tomorrow | " : ""}{game.time} IST</p>
+            </article>
+          )) : <p role="status" className={styles.status}>Loading upcoming games...</p>}
+          {highlights && !highlights.upcoming.length && <p className={styles.status}>No upcoming games scheduled.</p>}
         </section>
       </div>
-      {published && refreshFailed && (
-        <p role="status" className="mt-3 text-base text-green-900">
-          Showing the last loaded result. Reconnecting…
+      {refreshFailed && (
+        <p role="status" className={styles.status}>
+          Results temporarily unavailable. Showing the last loaded results while reconnecting...
         </p>
       )}
     </section>

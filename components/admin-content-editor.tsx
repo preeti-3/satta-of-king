@@ -76,9 +76,8 @@ export default function AdminContentEditor({ initialData }: { initialData: Edita
         {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
         {message && <p aria-live="polite" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">{message}</p>}
 
-        <EditorSection title="Homepage introduction" description="Controls the title and description at the top of the homepage.">
+        <EditorSection title="Homepage introduction" description="Controls the title at the top of the homepage.">
           <Field label="Main title"><input required maxLength={180} value={form.hero.title} onChange={(event) => setForm((current) => ({ ...current, hero: { ...current.hero, title: event.target.value } }))} className={inputClass} /></Field>
-          <Field label="Description"><textarea required rows={4} maxLength={1200} value={form.hero.description} onChange={(event) => setForm((current) => ({ ...current, hero: { ...current.hero, description: event.target.value } }))} className={inputClass} /></Field>
         </EditorSection>
 
         <EditorSection title="Markets and timings" description="Add markets here, then publish their results in the result editor. Built-in feed keys must stay unchanged.">

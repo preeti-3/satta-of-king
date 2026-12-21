@@ -1,3 +1,4 @@
+import { isAffectedMongoUri } from "./targetMongo.mjs";
 import mongoose from "mongoose";
 import dns from "node:dns";
 
@@ -10,7 +11,7 @@ const MONGODB_URI = process.env.MONGODB_URI;
 type MongooseCache = {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
-  feedPromises?: Partial<Record<"extra" | "lucky", Promise<mongoose.Connection>>>;
+  feedPromises?: Record<string, Promise<mongoose.Connection>>;
 };
 
 declare global {
@@ -26,6 +27,7 @@ export async function connectToDatabase() {
   if (cache.conn) return cache.conn;
 
   cache.promise ??= mongoose.connect(MONGODB_URI, {
+    ...(isAffectedMongoUri(MONGODB_URI) ? { maxPoolSize: 3, minPoolSize: 0, maxIdleTimeMS: 60_000, waitQueueTimeoutMS: 10_000 } : {}),
     autoIndex: false,
     autoCreate: false,
     bufferCommands: false,
@@ -44,15 +46,20 @@ export async function connectToResultsDatabase(source: "extra" | "lucky" = "extr
   const variable = source === "lucky" ? "LUCKY_MONGODB_URI" : "EXTRA_GAMES_MONGODB_URI";
   const uri = process.env[variable];
   if (!uri) throw new Error(`${variable} is not configured`);
+  if (isAffectedMongoUri(uri) && uri === MONGODB_URI) {
+    await connectToDatabase();
+    return mongoose.connection;
+  }
+  const cacheKey = isAffectedMongoUri(uri) ? uri : source;
   cache.feedPromises ??= {};
-  cache.feedPromises[source] ??= mongoose.createConnection(uri, {
+  cache.feedPromises[cacheKey] ??= mongoose.createConnection(uri, {
     autoIndex: false,
     autoCreate: false,
-    maxPoolSize: 5,
+    ...(isAffectedMongoUri(uri) ? { maxPoolSize: 3, minPoolSize: 0, maxIdleTimeMS: 60_000, waitQueueTimeoutMS: 10_000 } : { maxPoolSize: 5 }),
     serverSelectionTimeoutMS: 5000,
   }).asPromise().catch((error) => {
-    delete cache.feedPromises![source];
+    delete cache.feedPromises![cacheKey];
     throw error;
   });
-  return cache.feedPromises[source]!;
+  return cache.feedPromises[cacheKey]!;
 }
