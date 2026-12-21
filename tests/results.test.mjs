@@ -2,6 +2,76 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mergeLuckyResults, normalizeDatedResults, readLuckyResults, readExtraResults, mergeResultSources } from "../lib/shared-results.ts";
 import { RESULT_GAMES } from "../lib/game-config.ts";
+import { getHeroGames } from "../lib/result-highlights.ts";
+import { parseFastResults, gamesForDate } from "../lib/fast-results-parser.ts";
+
+const fastRow = (id, name, today, yesterday = "7") => `<tr class='game-result highlight' id='${id}'>
+  <td class="game-details"><h3 class="game-name">${name}</h3><h3 class="game-time"> at 02:30 PM</h3></td>
+  <td class="yesterday-number"><h3>${yesterday}</h3></td><td class="today-number"><h3>${today}</h3></td>
+</tr>`;
+const fastPage = rows => `<time datetime="2026-12-21T14:31:05+05:30">Updated</time><table>${rows}</table>`;
+
+test("Fast importer discovers every result row, preserves zero and excludes ad rows", () => {
+  const html = fastPage(fastRow("KB", "KALKA &amp; BAZAR", "00") + fastRow("SV", "SAVERA", "XX") + `<tr class="game-result" id="GL"><td><h3 class="game-name">SHOW YOUR GAME HERE</h3></td></tr>`);
+  const snapshot = parseFastResults(html, new Date("2026-12-21T09:02:00Z"));
+  assert.equal(snapshot.date, "2026-12-21");
+  assert.equal(snapshot.yesterdayDate, "2026-12-20");
+  assert.equal(snapshot.sourceUpdatedAt, "2026-12-21T09:01:05.000Z");
+  assert.equal(snapshot.games.length, 2);
+  assert.deepEqual(snapshot.games[0], { key: "kb", name: "KALKA & BAZAR", time: "02:30 PM", yesterday: "07", today: "00" });
+  assert.equal(snapshot.games[1].today, null);
+});
+
+test("Fast importer rejects missing dates, changed markup, malformed numbers and conflicting duplicates", () => {
+  assert.throws(() => parseFastResults(fastRow("KB", "KALKA", "05")), /date/);
+  assert.throws(() => parseFastResults(fastPage("<p>Maintenance</p>")), /No result rows/);
+  assert.throws(() => parseFastResults(fastPage(fastRow("KB", "KALKA", "123"))), /result value/);
+  assert.throws(() => parseFastResults(fastPage(fastRow("KB", "KALKA", "05").replace('class="today-number"', 'class="changed"'))), /Missing result/);
+  assert.throws(() => parseFastResults(fastPage(fastRow("KB", "KALKA", "05") + fastRow("KB", "KALKA", "06"))), /duplicate/);
+});
+
+test("Fast saved numbers retain their dates across IST midnight and expire from visible columns", () => {
+  const snapshot = parseFastResults(fastPage(fastRow("KB", "KALKA", "00", "22")));
+  assert.deepEqual(gamesForDate(snapshot, "2026-12-21")[0], snapshot.games[0]);
+  const nextDay = gamesForDate(snapshot, "2026-12-22")[0];
+  assert.equal(nextDay.yesterday, "00");
+  assert.equal(nextDay.today, null);
+  const expired = gamesForDate(snapshot, "2026-12-23")[0];
+  assert.equal(expired.yesterday, null);
+  assert.equal(expired.today, null);
+  assert.equal(snapshot.games[0].today, "00");
+});
+
+test("hero shows one current result and two upcoming games, excluding secondary feeds", () => {
+  const games = RESULT_GAMES.map(game => ({ ...game, yesterday: "22", today: null }));
+  games.find(game => game.key === "sadar-bazar").today = "00";
+  games.find(game => game.key === "kaliyar").today = "77";
+  const hero = getHeroGames(games, new Date("2026-12-21T14:00:00+05:30"));
+  assert.equal(hero.current.length, 1);
+  assert.equal(hero.current[0].game.name, "Sadar Bazar");
+  assert.equal(hero.current[0].result, "00");
+  assert.equal(hero.current[0].previousDay, false);
+  assert.equal(hero.current.length + hero.upcoming.length, 3);
+  assert.deepEqual(hero.upcoming.map(item => item.game.name), ["Gwalior", "Delhi Bazar"]);
+  assert.ok(![...hero.current, ...hero.upcoming].some(item => item.game.name === "Kaliyar"));
+});
+
+test("hero orders current results newest first and rolls upcoming games to tomorrow", () => {
+  const games = RESULT_GAMES.map(game => ({ ...game, yesterday: "22", today: "05" }));
+  const hero = getHeroGames(games, new Date("2026-12-21T23:50:00+05:30"));
+  assert.deepEqual(hero.current.map(item => item.game.name), ["Gali"]);
+  assert.ok(hero.current.every(item => !item.previousDay));
+  assert.deepEqual(hero.upcoming.map(item => item.game.name), ["Sadar Bazar", "Gwalior"]);
+  assert.ok(hero.upcoming.every(item => item.tomorrow));
+});
+
+test("hero leaves missing results waiting and handles empty feeds", () => {
+  const games = RESULT_GAMES.map(game => ({ ...game, yesterday: "--", today: null }));
+  const hero = getHeroGames(games, new Date("2026-12-21T12:00:00+05:30"));
+  assert.equal(hero.current.length, 1);
+  assert.ok(hero.current.every(item => item.result === null && !item.previousDay));
+  assert.deepEqual(getHeroGames([], new Date()), { current: [], upcoming: [] });
+});
 
 const keys = new Set(RESULT_GAMES.map(game => game.key));
 const from = "2026-12-01", to = "2026-12-11";

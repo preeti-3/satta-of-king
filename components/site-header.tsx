@@ -4,8 +4,10 @@ import { ChartIcon, CrownIcon } from "./icons";
 
 export default function SiteHeader({
   chartPage = false,
+  liveResultsPage = false,
 }: {
   chartPage?: boolean;
+  liveResultsPage?: boolean;
 }) {
   return (
     <header
@@ -27,6 +29,9 @@ export default function SiteHeader({
           <Link className={styles.navLink} href="/#results">
             Results
           </Link>
+          <Link className={styles.navLink} href="/live-results" aria-current={liveResultsPage ? "page" : undefined}>
+            Live results
+          </Link>
           <Link
             className={styles.navLink}
             href="/chart"
@@ -42,11 +47,11 @@ export default function SiteHeader({
           </Link>
         </nav>
         <Link
-          href={chartPage ? "/#results" : "/chart"}
+          href={chartPage ? "/live-results" : liveResultsPage ? "/chart" : "/live-results"}
           className={`${styles.siteHeaderAction} inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-extrabold sm:px-5 py-1.5`}
         >
           <ChartIcon className="h-4 w-4" />
-          {chartPage ? "Live results" : "View chart"}
+          {liveResultsPage ? "View chart" : "Live results"}
         </Link>
       </div>
     </header>

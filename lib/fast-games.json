@@ -1,0 +1,592 @@
+[
+  {
+    "key": "kb",
+    "name": "KALKA BAZAR",
+    "time": "02:30 PM"
+  },
+  {
+    "key": "sv",
+    "name": "SAVERA",
+    "time": "02:30 PM"
+  },
+  {
+    "key": "sp",
+    "name": "SUPER DELHI",
+    "time": "02:30 PM"
+  },
+  {
+    "key": "dc",
+    "name": "DELHI CITY",
+    "time": "02:30 PM"
+  },
+  {
+    "key": "jr",
+    "name": "JAIPUR KING",
+    "time": "02:20 PM"
+  },
+  {
+    "key": "mt",
+    "name": "MATKA KING",
+    "time": "02:15 PM"
+  },
+  {
+    "key": "jd",
+    "name": "JD DURGA",
+    "time": "02:15 PM"
+  },
+  {
+    "key": "bj",
+    "name": "BURJ KHALIFA - BK",
+    "time": "02:10 PM"
+  },
+  {
+    "key": "eg",
+    "name": "SHREE GANGA NAGAR",
+    "time": "02:10 PM"
+  },
+  {
+    "key": "ht",
+    "name": "KHATU DARBAR",
+    "time": "02:10 PM"
+  },
+  {
+    "key": "ui",
+    "name": "U.P KING",
+    "time": "02:00 PM"
+  },
+  {
+    "key": "az",
+    "name": "AGRA BAZAR",
+    "time": "02:00 PM"
+  },
+  {
+    "key": "rj",
+    "name": "RAJDHANI JAIPUR",
+    "time": "02:00 PM"
+  },
+  {
+    "key": "jc",
+    "name": "JANTA CITY",
+    "time": "02:00 PM"
+  },
+  {
+    "key": "mu",
+    "name": "MUMBAI BAZAAR",
+    "time": "02:00 PM"
+  },
+  {
+    "key": "nj",
+    "name": "NEW JAIPUR KING",
+    "time": "02:00 PM"
+  },
+  {
+    "key": "mo",
+    "name": "MATKA SONE KA",
+    "time": "01:55 PM"
+  },
+  {
+    "key": "su",
+    "name": "SUPER KING",
+    "time": "01:45 PM"
+  },
+  {
+    "key": "r4",
+    "name": "KAAL BHAIRAV",
+    "time": "01:30 PM"
+  },
+  {
+    "key": "ro",
+    "name": "ROYAL BAZAR",
+    "time": "01:15 PM"
+  },
+  {
+    "key": "gj",
+    "name": "GAJ KESRI",
+    "time": "01:15 PM"
+  },
+  {
+    "key": "ee",
+    "name": "DEEP SAGAR",
+    "time": "02:40 PM"
+  },
+  {
+    "key": "dz",
+    "name": "DELHI DREAM",
+    "time": "02:40 PM"
+  },
+  {
+    "key": "st",
+    "name": "SUPER TAJ",
+    "time": "02:40 PM"
+  },
+  {
+    "key": "me",
+    "name": "MEERUT METRO",
+    "time": "02:45 PM"
+  },
+  {
+    "key": "mh",
+    "name": "MOHALI",
+    "time": "03:00 PM"
+  },
+  {
+    "key": "db",
+    "name": "DELHI BAZAR",
+    "time": "03:00 PM"
+  },
+  {
+    "key": "mc",
+    "name": "MEERUT CITY",
+    "time": "03:00 PM"
+  },
+  {
+    "key": "nt",
+    "name": "NEW TAJ",
+    "time": "03:00 PM"
+  },
+  {
+    "key": "br",
+    "name": "NEW DELHI DARBAR",
+    "time": "03:00 PM"
+  },
+  {
+    "key": "rc",
+    "name": "ROYAL CHALLENGE",
+    "time": "03:10 PM"
+  },
+  {
+    "key": "cn",
+    "name": "CHENNAI",
+    "time": "03:10 PM"
+  },
+  {
+    "key": "tj",
+    "name": "TAJ",
+    "time": "03:15 PM"
+  },
+  {
+    "key": "sz",
+    "name": "SUPER BAZAR",
+    "time": "03:15 PM"
+  },
+  {
+    "key": "dy",
+    "name": "DELHI BAZAR DAY",
+    "time": "03:15 PM"
+  },
+  {
+    "key": "mb",
+    "name": "MAA BHAGWATI",
+    "time": "03:30 PM"
+  },
+  {
+    "key": "ak",
+    "name": "ANARKALI",
+    "time": "03:30 PM"
+  },
+  {
+    "key": "da",
+    "name": "DUBAI DELHI",
+    "time": "03:45 PM"
+  },
+  {
+    "key": "ud",
+    "name": "UDAAN KING",
+    "time": "04:00 PM"
+  },
+  {
+    "key": "ct",
+    "name": "CHAND TARA",
+    "time": "04:00 PM"
+  },
+  {
+    "key": "ss",
+    "name": "SHIV SHAKTI",
+    "time": "04:05 PM"
+  },
+  {
+    "key": "sg",
+    "name": "SHRI GANESH",
+    "time": "04:30 PM"
+  },
+  {
+    "key": "gd",
+    "name": "GHAZIABAD DIN",
+    "time": "04:35 PM"
+  },
+  {
+    "key": "sn",
+    "name": "SHRI NAGAR",
+    "time": "04:35 PM"
+  },
+  {
+    "key": "d1",
+    "name": "DS NUMBER 1",
+    "time": "05:00 PM"
+  },
+  {
+    "key": "mx",
+    "name": "MAHALAXMI BAZAR",
+    "time": "05:05 PM"
+  },
+  {
+    "key": "am",
+    "name": "AHMEDABAD",
+    "time": "05:10 PM"
+  },
+  {
+    "key": "mj",
+    "name": "MAHARAJ",
+    "time": "05:15 PM"
+  },
+  {
+    "key": "uk",
+    "name": "UTTARAKHAND - UK",
+    "time": "05:30 PM"
+  },
+  {
+    "key": "fb",
+    "name": "FARIDABAD",
+    "time": "06:00 PM"
+  },
+  {
+    "key": "of",
+    "name": "OLD FARIDABAD",
+    "time": "06:00 PM"
+  },
+  {
+    "key": "dw",
+    "name": "DESAWAR SAAM",
+    "time": "06:00 PM"
+  },
+  {
+    "key": "ra",
+    "name": "RAJDHANI",
+    "time": "06:00 PM"
+  },
+  {
+    "key": "cd",
+    "name": "CHANDIGARH",
+    "time": "07:00 PM"
+  },
+  {
+    "key": "pk",
+    "name": "PUNJAB KING",
+    "time": "07:15 PM"
+  },
+  {
+    "key": "sl",
+    "name": "SHRI LAXMI",
+    "time": "07:30 PM"
+  },
+  {
+    "key": "oc",
+    "name": "OLD CITY",
+    "time": "07:30 PM"
+  },
+  {
+    "key": "mw",
+    "name": "MINI DESAWER",
+    "time": "07:30 PM"
+  },
+  {
+    "key": "ai",
+    "name": "SAI RAJ",
+    "time": "07:30 PM"
+  },
+  {
+    "key": "gu",
+    "name": "GURGAON",
+    "time": "07:35 PM"
+  },
+  {
+    "key": "vr",
+    "name": "VEERA KING",
+    "time": "07:40 PM"
+  },
+  {
+    "key": "ps",
+    "name": "PARAS",
+    "time": "07:40 PM"
+  },
+  {
+    "key": "fr",
+    "name": "FARIDA BAZAR",
+    "time": "07:40 PM"
+  },
+  {
+    "key": "dg",
+    "name": "DELHI GOLDEN",
+    "time": "07:45 PM"
+  },
+  {
+    "key": "my",
+    "name": "MATHURA CITY",
+    "time": "07:45 PM"
+  },
+  {
+    "key": "qv",
+    "name": "NAJIBABAD",
+    "time": "07:50 PM"
+  },
+  {
+    "key": "ku",
+    "name": "DHAN KUBER",
+    "time": "07:55 PM"
+  },
+  {
+    "key": "bv",
+    "name": "BHAVISHYAVANI",
+    "time": "07:55 PM"
+  },
+  {
+    "key": "ns",
+    "name": "NEW SAHIBABAD",
+    "time": "08:00 PM"
+  },
+  {
+    "key": "sj",
+    "name": "SHRI JI",
+    "time": "08:00 PM"
+  },
+  {
+    "key": "sk",
+    "name": "SHIV SHANKAR",
+    "time": "08:00 PM"
+  },
+  {
+    "key": "bt",
+    "name": "BHARAT",
+    "time": "08:00 PM"
+  },
+  {
+    "key": "nr",
+    "name": "NAGPUR",
+    "time": "08:00 PM"
+  },
+  {
+    "key": "bz",
+    "name": "GALI BAZAR",
+    "time": "08:00 PM"
+  },
+  {
+    "key": "pl",
+    "name": "PUNJAB LAXMI",
+    "time": "08:00 PM"
+  },
+  {
+    "key": "sd",
+    "name": "SADABAHAR",
+    "time": "08:00 PM"
+  },
+  {
+    "key": "gh",
+    "name": "MAGADH GOLD",
+    "time": "08:00 PM"
+  },
+  {
+    "key": "va",
+    "name": "VIP AGRA",
+    "time": "08:05 PM"
+  },
+  {
+    "key": "pe",
+    "name": "MG PRIME",
+    "time": "08:05 PM"
+  },
+  {
+    "key": "bc",
+    "name": "BOMBAY",
+    "time": "08:10 PM"
+  },
+  {
+    "key": "gr",
+    "name": "GALI DISAWAR MIX",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "xm",
+    "name": "MAA LAKSHMI DELHI",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "ub",
+    "name": "UP BAZAR",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "hi",
+    "name": "HINDUSTAN",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "bo",
+    "name": "BOMBAY SUPER",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "kd",
+    "name": "DELHI KING",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "cm",
+    "name": "MOTI CITY",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "ur",
+    "name": "SUPER",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "wr",
+    "name": "SHRI KALKA",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "vq",
+    "name": "AHMEDABAD EXPRESS",
+    "time": "08:15 PM"
+  },
+  {
+    "key": "vs",
+    "name": "SHIVRAJ 786",
+    "time": "08:20 PM"
+  },
+  {
+    "key": "gz",
+    "name": "GHAZIABAD NIGHT",
+    "time": "08:30 PM"
+  },
+  {
+    "key": "kn",
+    "name": "SHRI KANAK",
+    "time": "08:30 PM"
+  },
+  {
+    "key": "ik",
+    "name": "INDIA KING",
+    "time": "08:30 PM"
+  },
+  {
+    "key": "ch",
+    "name": "CHOTA GHAZIABAD",
+    "time": "08:30 PM"
+  },
+  {
+    "key": "es",
+    "name": "DWARKA BAZAR",
+    "time": "08:30 PM"
+  },
+  {
+    "key": "nk",
+    "name": "NOIDA KING",
+    "time": "01:15 AM"
+  },
+  {
+    "key": "bs",
+    "name": "BIKANER SUPER",
+    "time": "02:20 AM"
+  },
+  {
+    "key": "ds",
+    "name": "DESAWAR",
+    "time": "05:00 AM"
+  },
+  {
+    "key": "cb",
+    "name": "CHOTTA BAZAR",
+    "time": "05:30 AM"
+  },
+  {
+    "key": "np",
+    "name": "NEW PUNJAB",
+    "time": "11:10 AM"
+  },
+  {
+    "key": "go",
+    "name": "GOLD BAZAR",
+    "time": "08:35 PM"
+  },
+  {
+    "key": "fs",
+    "name": "FARIDABAD SUPER",
+    "time": "08:40 PM"
+  },
+  {
+    "key": "li",
+    "name": "GALI GOLD",
+    "time": "08:45 PM"
+  },
+  {
+    "key": "bg",
+    "name": "BHAGYA LAKSHMI",
+    "time": "09:00 PM"
+  },
+  {
+    "key": "rr",
+    "name": "SAI DARBAR",
+    "time": "09:00 PM"
+  },
+  {
+    "key": "pj",
+    "name": "PUNJAB NIGHT",
+    "time": "09:00 PM"
+  },
+  {
+    "key": "cs",
+    "name": "CHITRA",
+    "time": "09:00 PM"
+  },
+  {
+    "key": "yd",
+    "name": "SHIROMANI",
+    "time": "09:25 PM"
+  },
+  {
+    "key": "pn",
+    "name": "NEPAL",
+    "time": "09:30 PM"
+  },
+  {
+    "key": "ng",
+    "name": "NEW GHAZIABAD",
+    "time": "09:45 PM"
+  },
+  {
+    "key": "gb",
+    "name": "GHAZIABAD",
+    "time": "09:55 PM"
+  },
+  {
+    "key": "jm",
+    "name": "JAISALMER",
+    "time": "10:40 PM"
+  },
+  {
+    "key": "nw",
+    "name": "NEW GALI",
+    "time": "11:00 PM"
+  },
+  {
+    "key": "rs",
+    "name": "SHALIMAR",
+    "time": "11:00 PM"
+  },
+  {
+    "key": "de",
+    "name": "DELHI EVENING",
+    "time": "11:10 PM"
+  },
+  {
+    "key": "gl",
+    "name": "GALI",
+    "time": "11:25 PM"
+  },
+  {
+    "key": "cg",
+    "name": "CHOTI GALI",
+    "time": "11:50 PM"
+  }
+]

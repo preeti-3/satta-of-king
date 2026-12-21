@@ -160,14 +160,11 @@ export default function HomePage({
         tabIndex={-1}
         className="bg-gradient-to-br from-sky-50 via-white to-violet-50 outline-none"
       >
-        <div className="page-shell py-3 text-center sm:py-8">
-          <h1 className="mx-auto max-w-5xl text-balance font-display text-[24px] font-bold leading-[1.16] tracking-[-0.045em] text-brand-950 sm:text-4xl lg:text-[46px]">
+        <div className="page-shell py-3 text-center sm:py-5">
+          <h1 className="mx-auto max-w-5xl text-balance font-display text-xl font-bold leading-snug tracking-tight text-brand-950 sm:text-2xl lg:text-3xl">
             {data.hero.title}
           </h1>
-          <p className="mx-auto mt-1 sm:mt-3 max-w-4xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
-            {data.hero.description}
-          </p>
-          <h2 className="sm:mt-5 mt-3 text-base font-bold text-brand-950 sm:text-xl">
+          <h2 className="mt-2 text-sm font-bold text-brand-950 sm:text-base">
             SUPER FAST SATTA KING — LIVE RESULT
           </h2>
           <p
