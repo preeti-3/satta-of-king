@@ -4,7 +4,7 @@ import LiveResultsBoard from "@/components/live-results-board";
 import { getFastResults } from "@/lib/fast-results";
 import { gamesForDate } from "@/lib/fast-results-parser";
 import catalog from "@/lib/fast-games.json";
-import { istDateKey } from "@/lib/result-dates";
+import { istDateKey } from "@/lib/result-dates"; 
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
