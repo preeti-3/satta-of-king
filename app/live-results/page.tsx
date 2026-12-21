@@ -32,7 +32,7 @@ export default async function LiveResultsPage() {
       <SiteHeader liveResultsPage />
       <div className="page-shell py-5 sm:py-7">
         <h1 className="text-center font-display text-2xl font-bold text-brand-950 sm:text-3xl">
-          Live results 
+          Live results
         </h1>
         <LiveResultsBoard
           games={games}
