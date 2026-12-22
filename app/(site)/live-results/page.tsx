@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-import SiteHeader from "@/components/site-header";
+import { createPageMetadata } from "@/lib/seo";
 import LiveResultsBoard from "@/components/live-results-board";
 import { getFastResults } from "@/lib/fast-results";
 import { gamesForDate } from "@/lib/fast-results-parser";
@@ -8,11 +7,12 @@ import { istDateKey } from "@/lib/result-dates";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = {
-  title: "Live Results - All Games | Satta Of King",
-  description:
-    "Live market results, yesterday's numbers and today's updates for all games from Satta King Fast.",
-};
+export function generateMetadata() {
+  return createPageMetadata({
+    title: "Live Satta King Results – {{date}} | Satta Of King",
+    description: "Check declared Satta King results for {{date}}, yesterday's numbers, and IST market timings for all available games.",
+  });
+}
 
 export default async function LiveResultsPage() {
   const { snapshot, unavailable } = await getFastResults();
@@ -28,8 +28,7 @@ export default async function LiveResultsPage() {
     Date.now() - new Date(snapshot.fetchedAt).getTime() > 180000 ||
     snapshot.date !== today;
   return (
-    <main className="min-h-screen bg-paper pb-10 text-ink">
-      <SiteHeader liveResultsPage />
+    <main className="bg-paper pb-10 text-ink">
       <div className="page-shell py-5 sm:py-7">
         <h1 className="text-center font-display text-2xl font-bold text-brand-950 sm:text-3xl">
           Live results

@@ -22,6 +22,19 @@ const OTHER_GAME_LABELS: Record<string, string> = {
   "shirdi dham": "SHRD", kaliyar: "KLYR", "shakti peeth": "SKTP", mathura: "MTHR",
 };
 
+export function getSecondChartColumns(headers: string[]) {
+  const remaining = getRemainingChartColumns(headers);
+  const games = ["Sadar Bazar", "Gwalior", "Delhi Matka", "Agra", "Alwar", "Dwarka"];
+  return games.flatMap((name) => {
+    const column = remaining.find((column) => {
+      const normalized = column.name.trim().toLowerCase();
+      return normalized === name.toLowerCase()
+        || (name === "Sadar Bazar" && normalized === "sadar bazaar");
+    });
+    return column ? [{ ...column, name }] : [];
+  });
+}
+
 export function getRemainingChartColumns(headers: string[]) {
   const main = new Set(getMainChartColumns(headers).map((column) => column.index));
   return headers.map((name, index) => ({

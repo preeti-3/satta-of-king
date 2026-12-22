@@ -204,44 +204,6 @@ export default function InformationSections({ data }: { data: HomePageData }) {
           ))}
         </div>
 
-        {data.reviews.length > 0 && (
-          <section
-            className={styles.panel}
-            aria-labelledby="reviews-title"
-          >
-            <div className={styles.heading}>
-              <h2 id="reviews-title">What readers say</h2>
-            </div>
-            <div className="grid gap-3 p-3 md:grid-cols-3">
-              {data.reviews.map((review) => (
-                <figure
-                  key={review.name}
-                  className="rounded-lg bg-orange-50 p-3"
-                >
-                  <p
-                    className="text-sm text-amber-700"
-                    aria-label={`${review.rating} out of 5 stars`}
-                  >
-                    <span aria-hidden="true">
-                      {"★".repeat(review.rating)}
-                      {"☆".repeat(Math.max(0, 5 - review.rating))}
-                    </span>
-                  </p>
-                  <blockquote className="mt-2 text-sm leading-6 text-slate-600">
-                    “{review.quote}”
-                  </blockquote>
-                  <figcaption className="mt-2 text-xs font-extrabold text-slate-800">
-                    {review.name}
-                    <span className="ml-2 font-medium text-slate-500">
-                      {review.location}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        )}
-
         <section
           id="faq"
           className="overflow-hidden rounded-2xl border border-brand-200 bg-white shadow-sm"

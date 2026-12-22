@@ -1,19 +1,19 @@
+"use client";
+
 import styles from "./site-header.module.css";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChartIcon, CrownIcon } from "./icons";
 
-export default function SiteHeader({
-  chartPage = false,
-  liveResultsPage = false,
-}: {
-  chartPage?: boolean;
-  liveResultsPage?: boolean;
-}) {
+export default function SiteHeader() {
+  const pathname = usePathname();
+  const chartPage = pathname === "/chart" || pathname.startsWith("/chart/");
+  const liveResultsPage = pathname === "/live-results";
   return (
     <header
       className={`${styles.siteHeader} sticky top-0 z-40 pt-[env(safe-area-inset-top)] text-white`}
     >
-      <div className="page-shell flex items-center justify-between gap-3 py-3">
+      <div className="page-shell flex flex-wrap items-center justify-between gap-3 py-3">
         <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15 text-yellow-200">
             <CrownIcon className="h-5 w-5" />
@@ -23,7 +23,7 @@ export default function SiteHeader({
           </span>
         </Link>
         <nav
-          className="hidden items-center gap-6 text-sm font-bold md:flex"
+          className="order-last flex w-full items-center gap-6 overflow-x-auto whitespace-nowrap text-sm font-bold md:order-none md:w-auto"
           aria-label="Primary navigation"
         >
           <Link className={styles.navLink} href="/#results">
@@ -47,7 +47,7 @@ export default function SiteHeader({
           </Link>
         </nav>
         <Link
-          href={chartPage ? "/live-results" : liveResultsPage ? "/chart" : "/live-results"}
+          href={liveResultsPage ? "/chart" : "/live-results"}
           className={`${styles.siteHeaderAction} inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-extrabold sm:px-5 py-1.5`}
         >
           <ChartIcon className="h-4 w-4" />

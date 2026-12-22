@@ -1,18 +1,15 @@
 "use client";
 import styles from "./home-page.module.css";
+import Link from "next/link";
 
 import { hindiGameName } from "@/lib/game-labels";
-import {
-  getMainChartColumns,
-  getRemainingChartColumns,
-} from "@/lib/monthly-chart";
+import { getMainChartColumns, getSecondChartColumns } from "@/lib/monthly-chart";
 import type { HomePageData } from "@/lib/types";
 import { useEffect, useState } from "react";
 import { ChevronIcon } from "./icons";
 import InformationSections from "./information-sections";
 import KhaiwalChart from "./khaiwal-chart";
 import LiveResultCards from "./live-result-cards";
-import SiteHeader from "./site-header";
 
 const MONTHS = [
   "January",
@@ -105,7 +102,7 @@ export default function HomePage({
   const featuredGames = data.games.filter((game) => game.featured).slice(0, 6);
   const mainDailyGames = data.games;
   const chartColumns = getMainChartColumns(chartHeaders);
-  const remainingChartColumns = getRemainingChartColumns(chartHeaders);
+  const secondChartColumns = getSecondChartColumns(chartHeaders);
   useEffect(() => {
     setMonthInput(chartMonth);
     setYearInput(chartYear);
@@ -120,7 +117,7 @@ export default function HomePage({
   };
 
   return (
-    <main className="min-h-screen bg-paper pb-[calc(84px+env(safe-area-inset-bottom))] text-ink md:pb-0">
+    <main className="bg-paper pb-[calc(84px+env(safe-area-inset-bottom))] text-ink md:pb-0">
       <a
         href="#main-content"
         className="fixed left-3 top-3 z-[100] -translate-y-20 rounded-lg bg-white px-4 py-3 text-sm font-extrabold text-brand-700 shadow-lg transition focus:translate-y-0"
@@ -128,7 +125,6 @@ export default function HomePage({
         Skip to results
       </a>
 
-      <SiteHeader />
 
       <section
         className="overflow-hidden border-b border-amber-300 bg-amber-100 text-amber-950"
@@ -168,10 +164,9 @@ export default function HomePage({
             SUPER FAST SATTA KING — LIVE RESULT
           </h2>
           <p
-            lang="hi"
             className="sm:mt-2 mt-1 text-sm font-semibold text-slate-600 sm:text-base"
           >
-            दिल्ली सत्ता | दिल्ली सट्टा दिसावर | दिल्ली सट्टा किंग
+            Check today's declared Satta King results, IST market timings, and date-wise monthly record charts for Disawar, Gali, Shri Ganesh, Faridabad, and Ghaziabad.
           </p>
           <LiveResultCards data={data} />
         </div>
@@ -209,11 +204,11 @@ export default function HomePage({
                 Explore the monthly <strong>Satta King chart</strong> for
                 popular markets, including{" "}
                 <strong>
-                  Sadar Bazar, Gwalior, Delhi Bazar, Delhi Matka, Shri Ganesh,
-                  Agra, Faridabad, Alwar, Ghaziabad, Dwarka and Gali
+                  Disawar, Delhi Bazar, Shri Ganesh, Faridabad, Ghaziabad and Gali
                 </strong>
-                . Check monthly result records and previous chart details in one
-                place.
+                . The second table covers Sadar Bazar, Gwalior, Delhi Matka,
+                Agra, Alwar and Dwarka. Check monthly result records and previous
+                chart details in one place.
               </p>
             </div>
 
@@ -232,19 +227,13 @@ export default function HomePage({
               >
                 Loading chart…
               </p>
-            ) : chartColumns.length || remainingChartColumns.length ? (
+            ) : chartColumns.length || secondChartColumns.length ? (
               <div className="space-y-4">
                 {chartColumns.length > 0 && (
                   <MonthlyChartTable columns={chartColumns} rows={chartRows} />
                 )}
-                {remainingChartColumns.length > 0 && (
-                  <div>
-                    <MonthlyChartTable
-                      columns={remainingChartColumns}
-                      rows={chartRows}
-                      scrollable
-                    />
-                  </div>
+                {secondChartColumns.length > 0 && (
+                  <MonthlyChartTable columns={secondChartColumns} rows={chartRows} />
                 )}
               </div>
             ) : (
@@ -252,6 +241,9 @@ export default function HomePage({
                 No game records available for this month.
               </div>
             )}
+            <Link href="/live-results" className="flex min-h-11 items-center justify-center px-3 py-3 text-center text-sm font-bold text-blue-800 underline underline-offset-4 hover:text-blue-950">
+              View all other games on Live results
+            </Link>
           </div>
           <div className={styles.chartMonthNavigation}>
             <button
@@ -347,18 +339,6 @@ export default function HomePage({
       </section>
 
       <InformationSections data={data} />
-
-      <footer className="bg-slate-900 py-7 text-white">
-        <div className="page-shell text-center">
-          <p className="font-display text-sm font-extrabold text-white">
-            SATTA OF KING
-          </p>
-          <p className="mx-auto mt-2 max-w-3xl text-sm leading-5 text-brand-200 sm:text-xs">
-            18+ · Information and historical reference only. We do not accept
-            wagers, facilitate gameplay, or guarantee future results.
-          </p>
-        </div>
-      </footer>
     </main>
   );
 }

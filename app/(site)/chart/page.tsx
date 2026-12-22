@@ -1,8 +1,7 @@
 import styles from "./chart.module.css";
 import panelStyles from "@/components/content-panel.module.css";
 import Link from "next/link";
-import type { Metadata } from "next";
-import SiteHeader from "@/components/site-header";
+import { createPageMetadata } from "@/lib/seo";
 import { ChartIcon, ChevronIcon, ShieldIcon } from "@/components/icons";
 import { getHomePageData } from "@/lib/content";
 import { getMainChartColumns } from "@/lib/monthly-chart";
@@ -14,12 +13,12 @@ import ResultsRefresh from "@/components/results-refresh";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = {
-  title:
-    "Satta King Record Chart – Monthly Records 2014 Onwards | Satta Of King",
-  description:
-    "Browse available Satta King monthly records by market, month and year. Check date-wise old charts for Disawar, Gali, Faridabad, Ghaziabad and other markets.",
-};
+export function generateMetadata() {
+  return createPageMetadata({
+    title: "Satta King Record Chart – Monthly Records 2014–{{year}} | Satta Of King",
+    description: "Browse Satta King monthly records from 2014 to {{year}} by market, month and year. Check date-wise charts for Disawar, Gali, Faridabad, Ghaziabad and other markets.",
+  });
+}
 
 const MONTHS = [
   "January",
@@ -138,7 +137,7 @@ export default async function ChartPage({
   );
 
   return (
-    <main className="min-h-screen bg-paper text-ink">
+    <main className="bg-paper text-ink">
       <ResultsRefresh enabled={monthKey === today.slice(0, 7)} />
       <a
         href="#chart-filters"
@@ -146,7 +145,7 @@ export default async function ChartPage({
       >
         Skip to chart filters
       </a>
-      <SiteHeader chartPage />
+
       <div className="page-shell py-7 sm:py-10">
         <nav
           aria-label="Breadcrumb"
@@ -426,14 +425,6 @@ export default async function ChartPage({
           </p>
         </aside>
       </div>
-      <footer className="bg-slate-900 py-6 text-center text-sm text-white">
-        <Link href="/" className="font-display font-extrabold">
-          SATTA OF KING
-        </Link>
-        <p className="mt-2 text-xs text-slate-300">
-          Daily results, market timings and historical records.
-        </p>
-      </footer>
     </main>
   );
 }

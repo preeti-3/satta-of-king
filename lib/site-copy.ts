@@ -10,6 +10,7 @@ export function resolveLiveCopy(text: string, now = new Date()): string {
     .replaceAll("{{year}}", year)
     // Refresh previously saved versions of the original introduction as well.
     .replace(/(Super Satta King Result for )\d{1,2} [A-Za-z]+ \d{4}/g, `$1${date}`)
+    .replace(/(Satta King Result Today\s*[–—|-]\s*)\d{1,2} [A-Za-z]+ \d{4}/g, `$1${date}`)
     .replace(/\b2014(\s*(?:to|से|–|—|-)\s*)\d{4}/g, `2014$1${year}`);
 }
 

@@ -10,10 +10,10 @@ export const MAIN_RESULT_GAMES = [
   { key: "gaziyabad", name: "Ghaziabad", time: "09:30 PM" },
   { key: "dwarka", name: "Dwarka", time: "10:35 PM" },
   { key: "gali", name: "Gali", time: "11:30 PM" },
+  { key: "disawer", name: "Disawar", time: "05:00 AM" },
 ] as const;
 
 export const OTHER_RESULT_GAMES = [
-  { key: "disawer", name: "Disawar", time: "05:10 AM" },
   { key: "shirdi-dham", name: "Shirdi Dham", time: "12:55 PM" },
   { key: "kaliyar", name: "Kaliyar", time: "01:55 PM" },
   { key: "shakti-peeth", name: "Shakti Peeth", time: "07:25 PM" },

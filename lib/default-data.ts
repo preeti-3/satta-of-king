@@ -1,5 +1,5 @@
 import type { HomePageData } from "./types";
-import { informationFaqs, getInformationSections, getSiteIntro } from "./site-copy";
+import { informationFaqs, getInformationSections, getSiteIntro, resolveLiveCopy } from "./site-copy";
 import { istDateKey, visibleChartDays } from "./result-dates";
 import { RESULT_GAMES, MAIN_RESULT_GAMES } from "./game-config";
 import { KHAIWAL_SCHEDULE } from "./khaiwal-chart";
@@ -24,13 +24,13 @@ export function getDefaultHomePageData(now = new Date()): HomePageData {
   },
   khaiwalSchedule: KHAIWAL_SCHEDULE.map(game => ({ ...game })),
   hero: {
-    title: "Satta King Result Today | Shri Ganesh Live Satta Result | SattaofKing.Com",
+    title: resolveLiveCopy("Satta King Result Today – {{date}} (Gali Disawar & Shri Ganesh Live)", now),
     description:
       getSiteIntro(now),
   },
   seo: {
-    title: "Satta King Result Today | Shri Ganesh Live Satta Result SattaofKing.Com",
-    description: "Daily game results, timings and historical charts at Satta of King.",
+    title: resolveLiveCopy("Satta King Result Today – {{date}} (Gali Disawar & Shri Ganesh Live)", now),
+    description: resolveLiveCopy("Check declared Satta King results for {{date}}, IST market timings, and historical charts from 2014 to {{year}} for Disawar, Gali, Shri Ganesh, Faridabad and Ghaziabad.", now),
     keywords: "satta of king, daily results, historical charts",
     image: "",
   },
@@ -59,25 +59,6 @@ export function getDefaultHomePageData(now = new Date()): HomePageData {
     ],
   },
   faqs: informationFaqs,
-  reviews: [
-    {
-      name: "Rohit K.",
-      location: "Delhi",
-      quote: "The timings and latest numbers are much easier to scan on mobile.",
-      rating: 5,
-    },
-    {
-      name: "Aman S.",
-      location: "Faridabad",
-      quote: "A clean chart layout without the usual clutter. The monthly view is useful.",
-      rating: 5,
-    },
-    {
-      name: "Vikas M.",
-      location: "Ghaziabad",
-      quote: "I can find yesterday and today together, which saves a lot of time.",
-      rating: 4,
-    },
-  ],
+  reviews: [],
 };
 }

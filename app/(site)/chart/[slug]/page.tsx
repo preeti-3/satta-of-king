@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import SiteHeader from "@/components/site-header";
 import { ChevronIcon, ShieldIcon } from "@/components/icons";
 import { getResultCatalog, getResultRecords, type ResultRecord } from "@/lib/results";
 import { istDateKey } from "@/lib/result-dates";
@@ -45,9 +44,9 @@ export default async function YearlyChartPage({ params }: Props) {
   const rows = buildYearlyChartRows(year, records, today);
   const publishedCount = rows.reduce((sum, row) => sum + row.months.filter(cell => cell.value !== null).length, 0);
 
-  return <main className="min-h-screen bg-paper text-ink">
+  return <main className="bg-paper text-ink">
     <a href="#yearly-chart" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:bg-white focus:p-3">Skip to yearly chart</a>
-    <SiteHeader chartPage />
+
     <div className="page-shell py-5 sm:py-7">
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-600">
         <Link href="/" className="font-bold underline underline-offset-4">Home</Link><ChevronIcon className="h-3 w-3 -rotate-90" />

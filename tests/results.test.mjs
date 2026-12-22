@@ -4,6 +4,48 @@ import { mergeLuckyResults, normalizeDatedResults, readLuckyResults, readExtraRe
 import { RESULT_GAMES } from "../lib/game-config.ts";
 import { getHeroGames } from "../lib/result-highlights.ts";
 import { parseFastResults, gamesForDate } from "../lib/fast-results-parser.ts";
+import { resolveLiveCopy } from "../lib/site-copy.ts";
+import { getDefaultHomePageData } from "../lib/default-data.ts";
+import { getInformationPage } from "../lib/information-pages.ts";
+import { createPageMetadata } from "../lib/seo.ts";
+
+test("result titles and SEO roll over at IST midnight, including New Year", () => {
+  const before = getDefaultHomePageData(new Date("2026-12-31T18:29:59Z"));
+  const after = getDefaultHomePageData(new Date("2026-12-31T18:30:00Z"));
+  assert.match(before.hero.title, /31 December 2026/);
+  assert.match(after.hero.title, /01 January 2027/);
+  assert.equal(after.seo.title, after.hero.title);
+  assert.match(after.seo.description, /01 January 2027/);
+  assert.match(after.seo.description, /2014 to 2027/);
+});
+
+test("previously saved dated result titles refresh without rewriting historical years", () => {
+  const now = new Date("2027-01-01T00:00:00+05:30");
+  assert.equal(resolveLiveCopy("Satta King Result Today – 21 December 2026 (Gali Disawar & Shri Ganesh Live)", now),
+    "Satta King Result Today – 01 January 2027 (Gali Disawar & Shri Ganesh Live)");
+  assert.equal(resolveLiveCopy("Gali Chart 2020; Public Gambling Act, 1867", now),
+    "Gali Chart 2020; Public Gambling Act, 1867");
+});
+
+test("information copy and metadata advance archive years without changing policy revision dates", () => {
+  const now = new Date("2026-12-31T18:30:00Z");
+  const about = getInformationPage("about-us", now);
+  assert.match(about.description, /2014–2027/);
+  assert.match(about.blocks[0].text, /2014 to 2027/);
+  assert.ok(about.blocks.some(block => block.type === "list" && block.items.some(item => item.includes("2014 to 2027"))));
+  assert.match(getInformationPage("disclaimer", now).blocks.at(-1).text, /2014–2027/);
+  assert.equal(getInformationPage("privacy-policy", now).blocks[0].text, "Last Updated: December 22, 2026");
+  assert.ok(!JSON.stringify(about).includes("{{"));
+});
+
+test("page metadata resolves the same IST date across search and social previews", () => {
+  const metadata = createPageMetadata({ title: "Results {{date}}", description: "Records 2014–{{year}}" },
+    new Date("2026-12-31T18:30:00Z"));
+  assert.equal(metadata.title, "Results 01 January 2027");
+  assert.equal(metadata.description, "Records 2014–2027");
+  assert.equal(metadata.openGraph.title, metadata.title);
+  assert.equal(metadata.twitter.description, metadata.description);
+});
 
 const fastRow = (id, name, today, yesterday = "7") => `<tr class='game-result highlight' id='${id}'>
   <td class="game-details"><h3 class="game-name">${name}</h3><h3 class="game-time"> at 02:30 PM</h3></td>
@@ -61,7 +103,7 @@ test("hero orders current results newest first and rolls upcoming games to tomor
   const hero = getHeroGames(games, new Date("2026-12-21T23:50:00+05:30"));
   assert.deepEqual(hero.current.map(item => item.game.name), ["Gali"]);
   assert.ok(hero.current.every(item => !item.previousDay));
-  assert.deepEqual(hero.upcoming.map(item => item.game.name), ["Sadar Bazar", "Gwalior"]);
+  assert.deepEqual(hero.upcoming.map(item => item.game.name), ["Disawar", "Sadar Bazar"]);
   assert.ok(hero.upcoming.every(item => item.tomorrow));
 });
 

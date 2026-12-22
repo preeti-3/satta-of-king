@@ -4,8 +4,9 @@ import { getSiteContent } from "./site-content";
 import { getResultFeed } from "./results";
 import type { HomePageData } from "./types";
 import { istDateKey, visibleChartDays } from "./result-dates";
+import { cache } from "react";
 
-export async function getHomePageData(): Promise<HomePageData> {
+export const getHomePageData = cache(async (): Promise<HomePageData> => {
   const now = new Date();
   const today = istDateKey(now);
   const yesterday = istDateKey(new Date(new Date(`${today}T00:00:00+05:30`).getTime() - 86400000));
@@ -52,4 +53,4 @@ export async function getHomePageData(): Promise<HomePageData> {
       ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(latestUpdate)
       : !feed ? "Results temporarily unavailable" : "No results published yet",
   };
-}
+});
