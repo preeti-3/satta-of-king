@@ -8,33 +8,19 @@ import { getMainChartColumns } from "@/lib/monthly-chart";
 import { getResultFeed } from "@/lib/results";
 import { istDateKey, visibleChartDays } from "@/lib/result-dates";
 import { hindiGameName } from "@/lib/game-labels";
-import { yearlyChartHref } from "@/lib/yearly-chart";
+import { CHART_MONTHS as MONTHS, FIRST_CHART_YEAR as MIN_YEAR, yearlyChartHref } from "@/lib/yearly-chart";
 import ResultsRefresh from "@/components/results-refresh";
+import { ChartArchiveDetails, ChartReadingGuide } from "@/components/chart-content";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export function generateMetadata() {
   return createPageMetadata({
-    title: "Satta King Record Chart – Monthly Records 2014–{{year}} | Satta Of King",
-    description: "Browse Satta King monthly records from 2014 to {{year}} by market, month and year. Check date-wise charts for Disawar, Gali, Faridabad, Ghaziabad and other markets.",
+    title: "Satta King Record Chart 2014–{{year}} | Monthly & Yearly Archive",
+    description: "Explore Satta King record charts from 2014 to {{year}}. Filter monthly and yearly result archives for Disawar, Gali, Faridabad, Ghaziabad, and Shri Ganesh.",
   });
 }
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const MIN_YEAR = 2014;
 type Params = { year?: string; month?: string; market?: string };
 
 function chartLink(year: number, month: number, market: string) {
@@ -163,16 +149,18 @@ export default async function ChartPage({
           </div>
           <div>
             <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-4xl">
-              Satta King Record Chart
+              Satta King Record Chart {MIN_YEAR}–{currentYear} – Monthly &amp; Yearly Archive
             </h1>
             <p lang="hi" className="mt-2 text-lg font-bold text-orange-900">
               सट्टा किंग चार्ट रिकॉर्ड · {MIN_YEAR} से {currentYear}
             </p>
             <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
-              Check <strong>monthly result records</strong> for Disawar, Delhi
-              Bazar, Shri Ganesh, Faridabad, Ghaziabad, Gali and other markets.
-              Choose a month, year and market to view available date-wise
-              records.
+              <strong>SattaOfKing.com</strong> ke is dedicated historical archive par aap{" "}
+              <strong>{MIN_YEAR} se {currentYear}</strong> tak ke sabhi{" "}
+              <strong>Satta King monthly aur yearly record charts</strong> date-wise check kar sakte hain.
+              Aaj ke live updates aur 118+ games ka real-time status dekhne ke liye hamare{" "}
+              <Link href="/live-results" className="font-bold text-brand-700 underline underline-offset-4">All Markets Live Results Board</Link>{" "}
+              par jayein.
             </p>
           </div>
         </header>
@@ -183,10 +171,7 @@ export default async function ChartPage({
           aria-labelledby="filter-title"
         >
           <h2 id="filter-title" className="font-display text-lg font-extrabold">
-            Monthly record{" "}
-            <span lang="hi" className="ml-1 font-sans">
-              / महीना रिकॉर्ड
-            </span>
+            Monthly Record Chart Filter (Year, Month &amp; Market)
           </h2>
           <form
             key={`${year}-${month}-${market}`}
@@ -245,7 +230,7 @@ export default async function ChartPage({
                 id="record-title"
                 className="font-display text-lg font-extrabold sm:text-2xl"
               >
-                {MONTHS[month - 1]} {year} Record Chart
+                {MONTHS[month - 1]} {year} Record Chart (Date-Wise Archive)
               </h2>
               <p className="mt-1 text-sm font-semibold">
                 {marketName} · <span lang="hi">दिन के हिसाब से रिकॉर्ड</span>
@@ -355,28 +340,7 @@ export default async function ChartPage({
           )}
         </nav>
 
-        <section
-          className={`${panelStyles.panel} mt-8`}
-          aria-labelledby="guide-title"
-        >
-          <div className={panelStyles.heading}>
-            <ChartIcon />
-            <h2 id="guide-title">How to read the record chart</h2>
-          </div>
-          <div className={panelStyles.copy}>
-            <p>
-              ऊपर से <strong>year, month और market</strong> चुनें, फिर{" "}
-              <strong>Get record chart</strong> पर क्लिक करें। हर row एक तारीख
-              दिखाती है और हर column उस market का published result दिखाता है।{" "}
-              <strong>--</strong> का मतलब उस दिन का record उपलब्ध नहीं है।
-            </p>
-            <p>
-              Use previous and next month links to browse old records. You can
-              select one market for a focused view or all markets to compare
-              published results by date.
-            </p>
-          </div>
-        </section>
+        <ChartReadingGuide firstYear={MIN_YEAR} currentYear={currentYear} />
 
         <section
           className={`${panelStyles.panel} mt-6`}
@@ -385,7 +349,7 @@ export default async function ChartPage({
           <div className={panelStyles.heading}>
             <ChartIcon />
             <h2 id="archive-title">
-              Old Record Charts · {MIN_YEAR}–{currentYear}
+              Yearly Satta King Record Charts ({MIN_YEAR} – {currentYear})
             </h2>
           </div>
           <p className="px-5 pt-5 text-sm leading-7 text-slate-600 sm:px-7">
@@ -410,6 +374,7 @@ export default async function ChartPage({
             ))}
           </div>
         </section>
+        <ChartArchiveDetails firstYear={MIN_YEAR} currentYear={currentYear} monthLabel={`${MONTHS[month - 1]} ${year}`} />
         <aside className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-950">
           <ShieldIcon className="mt-1 h-5 w-5 shrink-0" />
           <p>

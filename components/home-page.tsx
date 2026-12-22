@@ -10,6 +10,7 @@ import { ChevronIcon } from "./icons";
 import InformationSections from "./information-sections";
 import KhaiwalChart from "./khaiwal-chart";
 import LiveResultCards from "./live-result-cards";
+import WaitingClock from "./waiting-clock";
 
 const MONTHS = [
   "January",
@@ -377,12 +378,7 @@ function DailyGameList({
             </p>
             <p className="flex items-center justify-center px-1 text-center text-xl font-extrabold tabular-nums">
               {game.today ?? (
-                <span
-                  className={styles.resultWaitBadge}
-                  aria-label="Waiting for result"
-                >
-                  WAIT
-                </span>
+                <WaitingClock className="size-8" />
               )}
             </p>
           </article>

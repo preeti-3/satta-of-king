@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ResultsRefresh from "./results-refresh";
+import WaitingClock from "./waiting-clock";
 import type { FastGame } from "@/lib/fast-results-parser";
 
 function dateLabel(date: string) {
@@ -60,7 +61,7 @@ export default function LiveResultsBoard({ games, today, yesterday, sourceUpdate
                   <span className="mt-1 block text-xs font-bold sm:text-sm">{game.time}</span>
                 </th>
                 <td className="border border-slate-400 px-1 text-xl font-extrabold tabular-nums text-black sm:text-2xl">{game.yesterday ?? <span aria-label="No result available">--</span>}</td>
-                <td className="border border-slate-400 px-1 text-xl font-extrabold tabular-nums text-blue-700 sm:text-2xl">{game.today ?? <span className="text-xs font-bold text-red-600" aria-label="Waiting for result">WAIT</span>}</td>
+                <td className="border border-slate-400 px-1 text-xl font-extrabold tabular-nums text-blue-700 sm:text-2xl">{game.today ?? <WaitingClock className="size-8 align-middle" />}</td>
               </tr>
             ))}
             {!filtered.length && <tr><td colSpan={3} className="p-6 text-sm text-slate-600">No games match your search.</td></tr>}

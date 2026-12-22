@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { HomePageData } from "@/lib/types";
 import { getHeroGames } from "@/lib/result-highlights";
 import styles from "./live-result-cards.module.css";
+import WaitingClock from "./waiting-clock";
 
 export default function LiveResultCards({ data }: { data: HomePageData }) {
   const [featuredGames, setFeaturedGames] = useState(
@@ -93,26 +94,5 @@ export default function LiveResultCards({ data }: { data: HomePageData }) {
         </p>
       )}
     </section>
-  );
-}
-
-function WaitingClock() {
-  return (
-    <>
-      <img
-        src="/waiting-clock.gif"
-        width={56}
-        height={56}
-        alt="Waiting for result"
-        className="h-14 w-14 motion-reduce:hidden"
-      />
-      <img
-        src="/waiting-clock.png"
-        width={56}
-        height={56}
-        alt="Waiting for result"
-        className="hidden h-14 w-14 motion-reduce:block"
-      />
-    </>
   );
 }

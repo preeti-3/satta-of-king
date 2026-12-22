@@ -22,20 +22,11 @@ export const boardFeatures = [
     description: "Table ke upar diye gaye Search games box mein apne shahar ya market ka naam type karte hi list filter ho jayegi aur sirf wahi market screen par dikhega.",
   },
   {
-    title: "Live Status & WAIT Indicator",
-    description: "Jab tak kisi market ka result declare nahi hota, uske samne WAIT dikhai deta hai. Published result milne par yahan two-digit number update hota hai.",
+    title: "Live Status & Waiting Indicator",
+    description: "Jab tak kisi market ka result declare nahi hota, uske samne waiting clock dikhai deta hai. Published result milne par yahan two-digit number update hota hai.",
   },
   {
     title: "Quick Refresh Option",
     description: "Bina poora browser page reload kiye latest database update check karne ke liye Refresh results button ka istemal karein.",
   },
-];
-
-export const popularMarketCharts = [
-  { name: "Disawar", key: "disawer" },
-  { name: "Gali", key: "gali" },
-  { name: "Faridabad", key: "faridabad" },
-  { name: "Ghaziabad", key: "gaziyabad" },
-  { name: "Shri Ganesh", key: "shri-ganesh" },
-  { name: "Delhi Bazar", key: "delhi-bazar" },
 ];

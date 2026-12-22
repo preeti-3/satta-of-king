@@ -1,21 +1,9 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { boardFeatures, marketShifts, popularMarketCharts } from "@/content/live-results";
+import { boardFeatures, marketShifts } from "@/content/live-results";
+import { popularMarketCharts } from "@/content/market-charts";
+import ContentSection from "./content-section";
 
 const linkClass = "font-bold text-brand-700 underline underline-offset-4 hover:text-brand-950";
-
-function ContentSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="border-t border-slate-200 pt-7 sm:pt-9">
-      <h2 id={id} className="mb-4 font-display text-lg font-extrabold leading-snug text-brand-950 sm:text-xl">
-        {title}
-      </h2>
-      <div className="max-w-[80ch] space-y-4 text-sm leading-7 text-slate-700 sm:text-base sm:leading-8">
-        {children}
-      </div>
-    </section>
-  );
-}
 
 export function LiveResultsIntro() {
   return (
