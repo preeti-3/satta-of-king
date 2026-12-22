@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: "Satta of King — Results & Historical Charts",
   description:
     "A clean, mobile-friendly information portal for daily game results, timings and historical charts.",
+  verification: {
+    google: "tdHEjWfs3nL9Qg8iKgZ1x42DiMPLPY1q_bkM9Zz9tL4",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
