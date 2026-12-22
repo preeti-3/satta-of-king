@@ -35,7 +35,7 @@ export function getDefaultHomePageData(now = new Date()): HomePageData {
     image: "",
   },
   contact: {
-    khaiwalName: "DEVA BHAI KHAIWAL",
+    khaiwalName: "DEVA BHAI",
     paymentNumber: "",
     whatsappNumber: "+91 97298 97208",
     headline: "सीधे सट्टा कंपनी का No1 खाईवाल",

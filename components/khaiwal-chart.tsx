@@ -15,7 +15,6 @@ export default function KhaiwalChart({ contact, schedule }: { contact: HomePageD
       <div className="page-shell">
         <div className="mx-auto w-full max-w-[388px] rounded-lg border-2 border-amber-500 bg-gradient-to-b from-[#ffdf00] via-[#fff09a] to-[#fffef2] px-3 pb-3 pt-2 text-slate-800">
           <header>
-            {contact.headline && <p lang="hi" className="text-center text-sm font-semibold leading-5">{contact.headline}</p>}
             <h2>{title}</h2>
           </header>
 
@@ -31,7 +30,7 @@ export default function KhaiwalChart({ contact, schedule }: { contact: HomePageD
           </div>
           <div aria-hidden="true">{title}</div>
 
-          {contact.whatsappNumber && (
+          {/* {contact.whatsappNumber && (
             <div className="mt-3 text-center">
               <p lang="hi" className="text-lg font-bold leading-6 text-blue-600">संपर्क करने के लिए नीचे लिंक पर क्लिक करें</p>
               <a className="relative mx-auto mt-3 flex min-h-12 w-fit min-w-[190px] items-center justify-center rounded-full bg-[#00c928] py-1.5 pl-14 pr-6 text-center shadow-sm hover:bg-green-600 focus-visible:outline-blue-700" href={`https://wa.me/${contact.whatsappNumber.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">
@@ -44,7 +43,7 @@ export default function KhaiwalChart({ contact, schedule }: { contact: HomePageD
                 <span className="text-sm font-extrabold leading-4"><span className="block text-black">WhatsApp</span><span className="block text-white">{contact.whatsappNumber}</span></span>
               </a>
             </div>
-          )}
+          )} */}
 
 
         </div>

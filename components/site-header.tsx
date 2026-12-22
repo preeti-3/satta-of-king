@@ -29,7 +29,11 @@ export default function SiteHeader() {
           <Link className={styles.navLink} href="/#results">
             Results
           </Link>
-          <Link className={styles.navLink} href="/live-results" aria-current={liveResultsPage ? "page" : undefined}>
+          <Link
+            className={styles.navLink}
+            href="/live-results"
+            aria-current={liveResultsPage ? "page" : undefined}
+          >
             Live results
           </Link>
           <Link
@@ -38,12 +42,6 @@ export default function SiteHeader() {
             aria-current={chartPage ? "page" : undefined}
           >
             Charts
-          </Link>
-          <Link className={styles.navLink} href="/#schedule">
-            Schedule
-          </Link>
-          <Link className={styles.navLink} href="/#faq">
-            FAQs
           </Link>
         </nav>
         <Link
