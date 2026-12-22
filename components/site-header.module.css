@@ -1,17 +1,71 @@
 .siteHeader {
-  border-bottom: 3px solid #facc15;
-  background: linear-gradient(110deg, #c2410c, #c62b20);
+  border-bottom: 2px solid #facc15;
+  background: #b92d12;
+  box-shadow: 0 2px 8px rgb(77 24 12 / 10%);
 }
 
-.siteHeader .navLink:hover,
-.siteHeader .navLink[aria-current="page"] {
-  color: #fef08a;
+.headerContent {
+  @apply flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3 sm:flex-nowrap sm:py-3.5;
 }
 
-.siteHeaderAction {
-  @apply bg-yellow-300 text-red-950 transition-colors hover:bg-yellow-200 focus-visible:outline-white;
+.brand {
+  @apply inline-flex min-w-0 items-center gap-2.5 rounded-md;
+}
+
+.brandMark {
+  @apply grid size-10 shrink-0 place-items-center rounded-xl text-yellow-200;
+  border: 1px solid rgb(255 255 255 / 20%);
+  background: rgb(255 255 255 / 10%);
+}
+
+.brandName {
+  @apply truncate font-display text-base font-extrabold leading-tight tracking-tight sm:text-lg;
+}
+
+.navigation {
+  @apply grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-3;
 }
 
 .navLink {
-  @apply rounded-md py-2 transition hover:text-brand-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-extrabold transition-colors sm:px-5;
+}
+
+.liveLink {
+  border-color: #ffe45c;
+  background: #ffe45c;
+  color: #59200d;
+}
+
+.liveLink:hover {
+  border-color: #fff19c;
+  background: #fff19c;
+}
+
+.liveDot {
+  @apply size-2 shrink-0 rounded-full;
+  background: currentColor;
+}
+
+.chartLink {
+  border-color: rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 6%);
+  color: #fff;
+}
+
+.chartLink:hover,
+.chartLink[aria-current="page"] {
+  border-color: #fff;
+  background: rgb(255 255 255 / 16%);
+}
+
+.navLink[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+
+.brand:focus-visible,
+.navLink:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
 }

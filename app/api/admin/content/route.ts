@@ -31,7 +31,6 @@ export async function PUT(request: Request) {
 
   const hero = {
     title: clean(body.hero?.title, 180),
-    description: "",
   };
   const seo = {
     title: clean(body.seo?.title, 180),
@@ -63,13 +62,6 @@ export async function PUT(request: Request) {
     question: clean(faq?.question, 300),
     answer: clean(faq?.answer, 2000),
   })).filter((faq: { question: string; answer: string }) => faq.question && faq.answer).slice(0, 20);
-  const reviews = (Array.isArray(body.reviews) ? body.reviews : []).map((review: { name?: unknown; location?: unknown; quote?: unknown; rating?: unknown }) => ({
-    name: clean(review?.name, 100),
-    location: clean(review?.location, 100),
-    quote: clean(review?.quote, 1000),
-    rating: Math.min(5, Math.max(1, Number(review?.rating) || 5)),
-  })).filter((review: { name: string; quote: string }) => review.name && review.quote).slice(0, 12);
-
   const paragraphs = (value: unknown) => (Array.isArray(value) ? value : []).map(item => clean(item, 3000)).filter(Boolean).slice(0, 40);
   const sections: HomePageData["sections"] = (Array.isArray(body.sections) ? body.sections : current.sections).map((section: { id?: unknown; title?: unknown; body?: unknown }, index: number) => ({
     id: clean(section.id, 80) || `section-${index}`, title: clean(section.title, 180), body: paragraphs(section.body),
@@ -100,7 +92,7 @@ export async function PUT(request: Request) {
     await connectToDatabase();
     await SiteContent.findOneAndUpdate(
       { key: "homepage" },
-      { $set: { hero, seo, contact, content, faqs, reviews, markets, sections, disclaimer, khaiwalSchedule }, $unset: { announcement: "" }, $setOnInsert: { key: "homepage" } },
+      { $set: { hero, seo, contact, content, faqs, markets, sections, disclaimer, khaiwalSchedule }, $unset: { announcement: "" }, $setOnInsert: { key: "homepage" } },
       { upsert: true, runValidators: true },
     );
     revalidatePath("/");

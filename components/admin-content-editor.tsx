@@ -14,7 +14,6 @@ export default function AdminContentEditor({ initialData }: { initialData: Edita
     contact: initialData.contact,
     content: initialData.content,
     faqs: initialData.faqs,
-    reviews: initialData.reviews,
     markets: initialData.markets,
     sections: initialData.sections,
     disclaimer: initialData.disclaimer,
@@ -151,15 +150,6 @@ export default function AdminContentEditor({ initialData }: { initialData: Edita
             ))}
           </div>
           <button type="button" disabled={form.faqs.length >= 20} onClick={() => setForm((current) => ({ ...current, faqs: [...current.faqs, { question: "", answer: "" }] }))} className="min-h-11 rounded-lg border border-brand-300 bg-brand-50 px-4 text-sm font-bold text-brand-700 disabled:cursor-not-allowed disabled:opacity-40">Add FAQ</button>
-        </EditorSection>
-
-        <EditorSection title="Reader reviews" description="Manage the review cards displayed above the FAQs.">
-          <div className="space-y-3">
-            {form.reviews.map((review, index) => (
-              <fieldset key={index} className="rounded-lg border border-brand-100 bg-brand-50 p-3"><legend className="px-1 text-xs font-extrabold text-brand-700">Review {index + 1}</legend><div className="grid gap-3 sm:grid-cols-2"><Field label="Name"><input required value={review.name} onChange={(event) => setForm((current) => ({ ...current, reviews: current.reviews.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item) }))} className={inputClass} /></Field><Field label="Location"><input value={review.location} onChange={(event) => setForm((current) => ({ ...current, reviews: current.reviews.map((item, itemIndex) => itemIndex === index ? { ...item, location: event.target.value } : item) }))} className={inputClass} /></Field><div className="sm:col-span-2"><Field label="Review"><textarea required rows={3} value={review.quote} onChange={(event) => setForm((current) => ({ ...current, reviews: current.reviews.map((item, itemIndex) => itemIndex === index ? { ...item, quote: event.target.value } : item) }))} className={inputClass} /></Field></div><Field label="Rating"><select value={review.rating} onChange={(event) => setForm((current) => ({ ...current, reviews: current.reviews.map((item, itemIndex) => itemIndex === index ? { ...item, rating: Number(event.target.value) } : item) }))} className={inputClass}>{[5,4,3,2,1].map((rating) => <option key={rating} value={rating}>{rating} stars</option>)}</select></Field><div className="flex items-end"><button type="button" onClick={() => setForm((current) => ({ ...current, reviews: current.reviews.filter((_, itemIndex) => itemIndex !== index) }))} className="min-h-11 rounded-lg border border-red-200 bg-white px-3 text-xs font-bold text-red-700">Remove review</button></div></div></fieldset>
-            ))}
-          </div>
-          <button type="button" disabled={form.reviews.length >= 12} onClick={() => setForm((current) => ({ ...current, reviews: [...current.reviews, { name: "", location: "", quote: "", rating: 5 }] }))} className="min-h-11 rounded-lg border border-brand-300 bg-brand-50 px-4 text-sm font-bold text-brand-700 disabled:cursor-not-allowed disabled:opacity-40">Add review</button>
         </EditorSection>
 
         <div className="sticky bottom-3 z-30 flex justify-end rounded-xl border border-brand-200 bg-white/95 p-3 shadow-card backdrop-blur"><button disabled={saving} type="submit" className="min-h-12 rounded-lg bg-brand-700 px-6 font-extrabold text-white transition hover:bg-brand-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Saving…" : "Save homepage"}</button></div>

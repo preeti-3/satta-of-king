@@ -100,7 +100,6 @@ export default function HomePage({
     };
   }, [selectedMonthKey, data.chartMonthKey, data.chartRows, data.chartHeaders, data.unavailableMarkets]);
   const featuredGames = data.games.filter((game) => game.featured).slice(0, 6);
-  const mainDailyGames = data.games;
   const chartColumns = getMainChartColumns(chartHeaders);
   const secondChartColumns = getSecondChartColumns(chartHeaders);
   useEffect(() => {
@@ -124,7 +123,6 @@ export default function HomePage({
       >
         Skip to results
       </a>
-
 
       <section
         className="overflow-hidden border-b border-amber-300 bg-amber-100 text-amber-950"
@@ -185,7 +183,7 @@ export default function HomePage({
               hain. Purane <strong>record chart</strong> bhi dekh sakte hain.
             </p>
           </div>
-          <DailyGameList games={mainDailyGames} label="Main game results" />
+          <DailyGameList games={data.games} label="Main game results" />
         </div>
       </section>
 
@@ -397,29 +395,13 @@ function DailyGameList({
 function MonthlyChartTable({
   columns,
   rows,
-  scrollable = false,
 }: {
   columns: ReturnType<typeof getMainChartColumns>;
   rows: HomePageData["chartRows"];
-  scrollable?: boolean;
 }) {
   return (
-    <div
-      className={`${styles.monthlyChartTablePanel} ${scrollable ? styles.monthlyChartTableScroll : ""}`}
-      role={scrollable ? "region" : undefined}
-      aria-label={
-        scrollable
-          ? "Monthly results table, scroll horizontally to see all games"
-          : undefined
-      }
-      tabIndex={scrollable ? 0 : undefined}
-    >
-      <table
-        className={styles.monthlyResultsTable}
-        style={
-          scrollable ? { minWidth: `${48 + columns.length * 96}px` } : undefined
-        }
-      >
+    <div className={styles.monthlyChartTablePanel}>
+      <table className={styles.monthlyResultsTable}>
         <caption className="sr-only">
           Monthly results for {columns.map((column) => column.name).join(", ")}
         </caption>
@@ -430,21 +412,10 @@ function MonthlyChartTable({
             </th>
             {columns.map((column) => (
               <th key={column.label} scope="col" title={column.name}>
-                {scrollable ? (
-                  <span className="block [overflow-wrap:normal]">
-                    {column.name}
-                  </span>
-                ) : (
-                  <>
-                    <abbr
-                      title={column.name}
-                      className="no-underline lg:hidden"
-                    >
-                      {column.label}
-                    </abbr>
-                    <span className="hidden lg:inline">{column.name}</span>
-                  </>
-                )}
+                <abbr title={column.name} className="no-underline lg:hidden">
+                  {column.label}
+                </abbr>
+                <span className="hidden lg:inline">{column.name}</span>
               </th>
             ))}
           </tr>

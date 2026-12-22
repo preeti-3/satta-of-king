@@ -7,3 +7,4 @@ npm-debug.log*
 .vercel
 .npm-cache/
 scripts/.cache/
+*.tsbuildinfo

@@ -1,5 +1,5 @@
 import type { HomePageData } from "./types";
-import { informationFaqs, getInformationSections, getSiteIntro, resolveLiveCopy } from "./site-copy";
+import { informationFaqs, getInformationSections, resolveLiveCopy } from "./site-copy";
 import { istDateKey, visibleChartDays } from "./result-dates";
 import { RESULT_GAMES, MAIN_RESULT_GAMES } from "./game-config";
 import { KHAIWAL_SCHEDULE } from "./khaiwal-chart";
@@ -25,8 +25,6 @@ export function getDefaultHomePageData(now = new Date()): HomePageData {
   khaiwalSchedule: KHAIWAL_SCHEDULE.map(game => ({ ...game })),
   hero: {
     title: resolveLiveCopy("Satta King Result Today – {{date}} (Gali Disawar & Shri Ganesh Live)", now),
-    description:
-      getSiteIntro(now),
   },
   seo: {
     title: resolveLiveCopy("Satta King Result Today – {{date}} (Gali Disawar & Shri Ganesh Live)", now),
@@ -59,6 +57,5 @@ export function getDefaultHomePageData(now = new Date()): HomePageData {
     ],
   },
   faqs: informationFaqs,
-  reviews: [],
 };
 }

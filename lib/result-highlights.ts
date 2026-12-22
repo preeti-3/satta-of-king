@@ -26,12 +26,12 @@ export function getHeroGames(games: GameResult[], now: Date) {
   };
 }
 
-export function isPublishedResult(value: string | null | undefined): boolean {
+function isPublishedResult(value: string | null | undefined): boolean {
   const normalized = String(value ?? "").trim().toLowerCase();
   return Boolean(normalized) && !["--", "xx", "waiting", "pending"].includes(normalized);
 }
 
-export function getUpcomingGames(games: GameResult[], now: Date) {
+function getUpcomingGames(games: GameResult[], now: Date) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(now);
@@ -45,21 +45,4 @@ export function getUpcomingGames(games: GameResult[], now: Date) {
       || (scheduled <= minutes && (latestPublished < 0 || scheduled <= latestPublished));
     return { game, tomorrow, minutesUntil: scheduled - minutes + (tomorrow ? 1440 : 0) };
   }).sort((a, b) => a.minutesUntil - b.minutesUntil).slice(0, 3);
-}
-
-// Keep a published result visible while the next scheduled game is waiting.
-export function getFeaturedResult(games: GameResult[], now: Date): GameResult | null {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  }).formatToParts(now);
-  const part = (name: string) => Number(parts.find(item => item.type === name)?.value ?? 0);
-  const minutes = part("hour") * 60 + part("minute");
-  const ordered = [...games].sort((a, b) => scheduledMinutes(a.time) - scheduledMinutes(b.time));
-  return [...ordered].reverse().find(game => scheduledMinutes(game.time) <= minutes && isPublishedResult(game.today))
-    ?? [...ordered].reverse().find(game => isPublishedResult(game.today))
-    ?? (() => {
-      const previous = [...ordered].reverse().find(game => isPublishedResult(game.yesterday));
-      return previous ? { ...previous, today: previous.yesterday } : null;
-    })()
-    ?? null;
 }

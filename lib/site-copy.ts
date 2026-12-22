@@ -14,10 +14,6 @@ export function resolveLiveCopy(text: string, now = new Date()): string {
     .replace(/\b2014(\s*(?:to|से|–|—|-)\s*)\d{4}/g, `2014$1${year}`);
 }
 
-export function getSiteIntro(now = new Date()): string {
-  return resolveLiveCopy("Super Satta King Result for {{date}} is updated for sattaking delhi bazar , Shri Ganesh, Faridabad, Ghaziabad, Gali and Disawar. Check daily results and old charts from 2014 to {{year}}.", now);
-}
-
 export function getInformationSections(year: number) {
   return [
   {

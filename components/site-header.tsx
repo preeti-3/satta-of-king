@@ -13,44 +13,36 @@ export default function SiteHeader() {
     <header
       className={`${styles.siteHeader} sticky top-0 z-40 pt-[env(safe-area-inset-top)] text-white`}
     >
-      <div className="page-shell flex flex-wrap items-center justify-between gap-3 py-3">
-        <Link href="/" className="flex min-w-0 items-center gap-2 rounded-lg">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/15 text-yellow-200">
+      <div className={`page-shell ${styles.headerContent}`}>
+        <Link href="/" className={styles.brand} aria-label="Satta of King home">
+          <span className={styles.brandMark}>
             <CrownIcon className="h-5 w-5" />
           </span>
-          <span className="truncate font-display text-[15px] font-extrabold leading-none tracking-[-0.03em] sm:text-lg">
+          <span className={styles.brandName}>
             SATTA OF KING
           </span>
         </Link>
         <nav
-          className="order-last flex w-full items-center gap-6 overflow-x-auto whitespace-nowrap text-sm font-bold md:order-none md:w-auto"
+          className={styles.navigation}
           aria-label="Primary navigation"
         >
-          <Link className={styles.navLink} href="/#results">
-            Results
-          </Link>
           <Link
-            className={styles.navLink}
+            className={`${styles.navLink} ${styles.liveLink}`}
             href="/live-results"
             aria-current={liveResultsPage ? "page" : undefined}
           >
+            <span className={styles.liveDot} aria-hidden="true" />
             Live results
           </Link>
           <Link
-            className={styles.navLink}
+            className={`${styles.navLink} ${styles.chartLink}`}
             href="/chart"
             aria-current={chartPage ? "page" : undefined}
           >
+            <ChartIcon className="h-4 w-4" />
             Charts
           </Link>
         </nav>
-        <Link
-          href={liveResultsPage ? "/chart" : "/live-results"}
-          className={`${styles.siteHeaderAction} inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-extrabold sm:px-5 py-1.5`}
-        >
-          <ChartIcon className="h-4 w-4" />
-          {liveResultsPage ? "View chart" : "Live results"}
-        </Link>
       </div>
     </header>
   );

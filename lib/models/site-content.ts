@@ -5,7 +5,6 @@ const SiteContentSchema = new Schema(
     key: { type: String, unique: true, default: "homepage" },
     hero: {
       title: String,
-      description: String,
     },
     seo: {
       title: String,
@@ -32,14 +31,6 @@ const SiteContentSchema = new Schema(
     disclaimer: { title: String, body: [String], policyLabel: String },
     khaiwalSchedule: [{ _id: false, name: String, time: String }],
     faqs: [{ question: String, answer: String }],
-    reviews: [
-      {
-        name: String,
-        location: String,
-        quote: String,
-        rating: Number,
-      },
-    ],
   },
   { timestamps: true },
 );

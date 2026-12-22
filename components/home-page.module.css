@@ -23,25 +23,6 @@
   @apply min-w-0 overflow-hidden border border-slate-300;
 }
 
-.monthlyChartTableScroll {
-  @apply overflow-x-auto;
-  scrollbar-width: thin;
-  scrollbar-color: #94a3b8 #f1f5f9;
-}
-
-.monthlyChartTableScroll::-webkit-scrollbar {
-  height: 4px;
-}
-
-.monthlyChartTableScroll::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-.monthlyChartTableScroll::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: #94a3b8;
-}
-
 .monthlyResultsTable {
   @apply w-full table-fixed border-collapse text-center text-base leading-5 tabular-nums text-slate-900;
 }
@@ -58,10 +39,6 @@
 
 .monthlyResultsTable .chartDate {
   @apply w-[10%] whitespace-nowrap text-red-600 lg:w-[6%];
-}
-
-.monthlyChartTableScroll .chartDate {
-  @apply w-12;
 }
 
 .monthlyResultsTable tbody tr {

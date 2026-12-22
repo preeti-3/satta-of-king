@@ -27,6 +27,7 @@ Historical chart years and the Privacy Policy's actual revision date remain fixe
 npm install
 npm run dev
 npm run test:results
+npm run typecheck
 npm run build
 ```
 

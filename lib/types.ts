@@ -11,13 +11,6 @@ export type ChartRow = {
   values: string[];
 };
 
-export type Review = {
-  name: string;
-  location: string;
-  quote: string;
-  rating: number;
-};
-
 export type Faq = {
   question: string;
   answer: string;
@@ -36,7 +29,6 @@ export type HomePageData = {
   khaiwalSchedule: { name: string; time: string }[];
   hero: {
     title: string;
-    description: string;
   };
   seo: {
     title: string;
@@ -65,5 +57,4 @@ export type HomePageData = {
     body: string[];
   };
   faqs: Faq[];
-  reviews: Review[];
 };

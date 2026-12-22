@@ -35,7 +35,7 @@ export const getHomePageData = cache(async (): Promise<HomePageData> => {
     markets,
     resultsUnavailable: !feed || feed.unavailableMarkets.length === markets.length,
     unavailableMarkets: feed?.unavailableMarkets ?? markets.map(game => game.name),
-    hero: { title: resolve(content.hero.title), description: resolve(content.hero.description) },
+    hero: { title: resolve(content.hero.title) },
     seo: { ...content.seo, title: resolve(content.seo.title), description: resolve(content.seo.description) },
     content: { title: resolve(content.content.title), body: content.content.body.map(resolve) },
     sections: content.sections.map(section => ({ ...section, title: resolve(section.title), body: section.body.map(resolve) })),

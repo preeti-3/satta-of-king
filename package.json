@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "typecheck": "next typegen && tsc --noEmit --incremental false",
     "test:results": "node --import ./tests/register-typescript.mjs --test --test-isolation=none tests/results.test.mjs"
   },
   "dependencies": {
