@@ -8,6 +8,41 @@ import { resolveLiveCopy } from "../lib/site-copy.ts";
 import { getDefaultHomePageData } from "../lib/default-data.ts";
 import { getInformationPage } from "../lib/information-pages.ts";
 import { createPageMetadata } from "../lib/seo.ts";
+import { buildSitemap } from "../lib/sitemap.ts";
+import { parseYearlyChartSlug } from "../lib/yearly-chart.ts";
+
+test("sitemap contains public pages and unique canonical yearly charts, excluding internal and future URLs", () => {
+  const sitemap = buildSitemap(RESULT_GAMES, new Date("2026-12-31T18:29:59Z"));
+  const urls = sitemap.map(entry => new URL(entry.url));
+  assert.equal(urls.length, 7 + RESULT_GAMES.length * 13);
+  assert.equal(new Set(urls.map(url => url.href)).size, urls.length);
+  for (const url of urls) {
+    assert.equal(url.origin, "https://www.sattaofking.com");
+    assert.equal(url.search, "");
+    assert.ok(!/^\/(admin|api|search|cgi-bin)(\/|$)/.test(url.pathname));
+    if (url.pathname.startsWith("/chart/")) {
+      const chart = parseYearlyChartSlug(url.pathname.slice("/chart/".length), "2026-12-31");
+      assert.ok(chart);
+      assert.equal(chart.href, url.pathname);
+    }
+  }
+  for (const path of ["/", "/live-results", "/chart", "/about-us", "/contact-us", "/privacy-policy", "/disclaimer"]) {
+    assert.ok(urls.some(url => url.pathname === path));
+  }
+});
+
+test("sitemap adds the new year's archives at IST midnight and validates custom market routes", () => {
+  const sitemap = buildSitemap(RESULT_GAMES, new Date("2026-12-31T18:30:00Z"));
+  assert.equal(sitemap.length, 7 + RESULT_GAMES.length * 14);
+  assert.ok(sitemap.some(entry => entry.url.endsWith("/chart/disawar-2027")));
+  const custom = buildSitemap([
+    ...RESULT_GAMES,
+    { key: "custom-bazar", name: "Custom Bazar", time: "01:00 PM" },
+    { key: "invalid-123", name: "Invalid 123", time: "02:00 PM" },
+  ], new Date("2026-12-22T00:00:00+05:30"));
+  assert.ok(custom.some(entry => entry.url.endsWith("/chart/custom-bazar-2026")));
+  assert.ok(!custom.some(entry => entry.url.includes("invalid-123")));
+});
 
 test("result titles and SEO roll over at IST midnight, including New Year", () => {
   const before = getDefaultHomePageData(new Date("2026-12-31T18:29:59Z"));

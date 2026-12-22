@@ -7,6 +7,7 @@ Next.js App Router site for published results and historical charts.
 - `app/layout.tsx`: document, fonts, and default metadata.
 - `app/(site)/layout.tsx`: shared public navigation and footer. The route group does not change public URLs.
 - `app/(site)/`: home, live results, charts, and information pages.
+- `app/robots.txt` and `app/sitemap.ts`: crawler rules and the sitemap of public pages and valid yearly archives. The sitemap uses the market catalog and current IST year; admin, API, and filter query URLs are omitted.
 - `app/admin/` and `app/api/`: administration and server endpoints, outside the public layout.
 - `components/`: shared UI, including `site-header`, `site-footer`, `footer-links`, and the information page renderer.
 - `content/information-pages.ts`: typed About Us, Contact Us, Privacy Policy, and Disclaimer copy.
