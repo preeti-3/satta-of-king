@@ -10,8 +10,8 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export function generateMetadata() {
   return createPageMetadata({
-    title: "Satta King Live Results Today – {{date}} | All 118+ Markets Fast Update",
-    description: "Check 118+ Satta King markets for {{date}} in one searchable live board. View yesterday's declared numbers, today's updates, IST timings and historical chart links.",
+    title: "Satta King All Markets Live Result Today | Superfast Board",
+    description: "Check Satta King all markets live result today with instant search. View yesterday & today declared numbers and IST result timings for 118+ games.",
   });
 }
 
