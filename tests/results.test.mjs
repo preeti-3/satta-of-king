@@ -10,11 +10,27 @@ import { getInformationPage } from "../lib/information-pages.ts";
 import { createPageMetadata } from "../lib/seo.ts";
 import { buildSitemap } from "../lib/sitemap.ts";
 import { parseYearlyChartSlug } from "../lib/yearly-chart.ts";
+import { MAIN_GAME_PAGES, mainGamePage, parseMainGamePage } from "../lib/main-game-pages.ts";
+
+test("all twelve main games have unique chart routes and validate game/code pairs", () => {
+  assert.equal(MAIN_GAME_PAGES.length, 12);
+  assert.equal(new Set(MAIN_GAME_PAGES.map(game => game.href)).size, 12);
+  assert.equal(mainGamePage("Delhi Bazar").href, "/delhi-bazar/satta-result-chart/db");
+  assert.equal(mainGamePage("gaziyabad").slug, "ghaziabad");
+  assert.equal(mainGamePage("disawer").slug, "disawar");
+  for (const game of MAIN_GAME_PAGES) {
+    assert.equal(parseMainGamePage(game.slug, game.code), game);
+    assert.equal(parseMainGamePage(game.key, game.code), game);
+    assert.equal(parseMainGamePage(game.slug, "wrong-code"), null);
+  }
+  assert.equal(parseMainGamePage("unknown", "db"), null);
+});
 
 test("sitemap contains public pages and unique canonical yearly charts, excluding internal and future URLs", () => {
   const sitemap = buildSitemap(RESULT_GAMES, new Date("2026-12-31T18:29:59Z"));
   const urls = sitemap.map(entry => new URL(entry.url));
-  assert.equal(urls.length, 7 + RESULT_GAMES.length * 13);
+  assert.equal(urls.length, 7 + MAIN_GAME_PAGES.length + RESULT_GAMES.length * 13);
+  for (const game of MAIN_GAME_PAGES) assert.ok(urls.some(url => url.pathname === game.href));
   assert.equal(new Set(urls.map(url => url.href)).size, urls.length);
   for (const url of urls) {
     assert.equal(url.origin, "https://www.sattaofking.com");
@@ -33,7 +49,7 @@ test("sitemap contains public pages and unique canonical yearly charts, excludin
 
 test("sitemap adds the new year's archives at IST midnight and validates custom market routes", () => {
   const sitemap = buildSitemap(RESULT_GAMES, new Date("2026-12-31T18:30:00Z"));
-  assert.equal(sitemap.length, 7 + RESULT_GAMES.length * 14);
+  assert.equal(sitemap.length, 7 + MAIN_GAME_PAGES.length + RESULT_GAMES.length * 14);
   assert.ok(sitemap.some(entry => entry.url.endsWith("/chart/disawar-2027")));
   const custom = buildSitemap([
     ...RESULT_GAMES,

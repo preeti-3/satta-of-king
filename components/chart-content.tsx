@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ContentSection from "./content-section";
 import { popularMarketCharts } from "@/content/market-charts";
+import { mainGamePage } from "@/lib/main-game-pages";
 
 const linkClass = "font-bold text-brand-700 underline underline-offset-4 hover:text-brand-950";
 
@@ -35,7 +36,7 @@ export function ChartArchiveDetails({ firstYear, currentYear, monthLabel }: {
             <strong>Dedicated Market Archives:</strong>
             <nav aria-label="Popular market archives" className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
               {popularMarketCharts.map(market => (
-                <Link key={market.key} href={`/chart?market=${market.key}`} className={linkClass}>{market.name} Record Chart</Link>
+                <Link key={market.key} href={mainGamePage(market.key)?.href ?? `/chart?market=${market.key}`} className={linkClass}>{market.name} Record Chart</Link>
               ))}
             </nav>
           </li>

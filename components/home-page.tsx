@@ -3,6 +3,8 @@ import styles from "./home-page.module.css";
 import Link from "next/link";
 
 import { hindiGameName } from "@/lib/game-labels";
+import { mainGamePage } from "@/lib/main-game-pages";
+import { resultGameKey } from "@/lib/result-catalog";
 import { getMainChartColumns, getSecondChartColumns } from "@/lib/monthly-chart";
 import type { HomePageData } from "@/lib/types";
 import { useEffect, useState } from "react";
@@ -368,7 +370,7 @@ function DailyGameList({
             className="grid min-h-[54px] grid-cols-[1.2fr_1fr_1fr] items-stretch border-b border-slate-400 bg-slate-50 text-black last:border-b-0"
           >
             <div className="flex min-w-0 flex-col items-center justify-center border-r border-slate-400 bg-gradient-to-b from-orange-600 to-orange-400 px-1 py-2 text-center text-sm font-extrabold sm:text-base">
-              <h3 className="uppercase leading-5">{game.name}</h3>
+              <h3 className="uppercase leading-5"><Link href={mainGamePage(game.name)?.href ?? `/chart?market=${resultGameKey(game.name)}`} className="underline underline-offset-2 hover:text-blue-950">{game.name}</Link></h3>
               <p className="mt-0.5 text-xs font-bold leading-4 sm:text-sm">
                 {game.time}
               </p>
